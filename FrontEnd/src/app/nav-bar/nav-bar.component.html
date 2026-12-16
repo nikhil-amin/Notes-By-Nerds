@@ -1,41 +1,58 @@
 <nav class="navbar navbar-expand-md navbar-light bg-light">
   <div class="container">
-  <img src="assets/logo.png">
+    <img src="assets/logo.png" alt="" />
 
-  <a class="navbar-brand" [routerLinkActive]="['active']" routerLink="/">
-    <span style="display: inline-block; margin-left: 10px;"> Notes by Nerds </span>
-  </a>
-  <button class="navbar-toggler" type="button" (click)= "toggleNavbar()">
-    <span class="navbar-toggler-icon"></span>
-  </button>
+    <a class="navbar-brand" routerLink="/" (click)="closeMenus()">
+      <span style="display: inline-block; margin-left: 10px">Notes by Nerds</span>
+    </a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      aria-label="Toggle navigation"
+      [attr.aria-expanded]="navbarOpen()"
+      (click)="toggleNavbar()"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-  <div class="collapse navbar-collapse" [ngClass]="{'show':navbarOpen}">
-    <ul class="nav navbar-nav ml-auto" style="margin-right: 40px">
-      <li class="nav-item">
-        <a class="nav-link" (click)= "toggleNavbar()" [routerLinkActive]="['active']" routerLink="/about">ABOUT</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" (click)= "toggleNavbar()" [routerLinkActive]="['active']" routerLink="/contact">CONTACT</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" (click)= "toggleNavbar()" [routerLinkActive]="['active']" routerLink="/notes">NOTES</a>
-      </li>
-      <!-- <ng-template #anonymousUser> -->
-        <li *ngIf="LoginStatus == 'false'" class="nav-item">
-          <a class="nav-link" (click)= "toggleNavbar()" [routerLinkActive]="['active']" routerLink="/signup">JOIN-US</a>
+    <div class="collapse navbar-collapse" [class.show]="navbarOpen()">
+      <ul class="nav navbar-nav ms-auto" style="margin-right: 40px">
+        <li class="nav-item">
+          <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/about">ABOUT</a>
         </li>
-      <!-- </ng-template>   -->
-      <li *ngIf="LoginStatus == 'true'" ngbDropdown class="nav-item dropdown">
-        <a ngbDropdownToggle class="nav-link dropdown-toggle" [routerLinkActive]="['active']" id="dropdown01" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-          {{username}}
-        </a>
-        <div ngbDropdownMenu class="dropdown-menu" aria-labelledby="dropdown01">
-          <a class="dropdown-item" (click)= "toggleNavbar()" routerLink="control-panel">CONTROL-PANEL</a>
-          <a class="dropdown-item" (click)= "toggleNavbar()" routerLink="userprofile">PROFILE</a>
-          <a class="dropdown-item" (click)="onLogout()">LOGOUT</a>
-        </div>
-      </li>
-    </ul>
-  </div>
+        <li class="nav-item">
+          <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/contact">CONTACT</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/notes">NOTES</a>
+        </li>
+        @if (loggedIn()) {
+          <li class="nav-item dropdown">
+            <button
+              type="button"
+              class="nav-link dropdown-toggle btn btn-link"
+              id="userMenu"
+              aria-haspopup="true"
+              [attr.aria-expanded]="menuOpen()"
+              (click)="toggleMenu()"
+            >
+              {{ username() || 'ACCOUNT' }}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" [class.show]="menuOpen()" aria-labelledby="userMenu">
+              <a class="dropdown-item" (click)="closeMenus()" routerLink="/control-panel">CONTROL-PANEL</a>
+              <a class="dropdown-item" (click)="closeMenus()" routerLink="/userprofile">PROFILE</a>
+              <button type="button" class="dropdown-item" (click)="onLogout()">LOGOUT</button>
+            </div>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/login">SIGN IN</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/signup">JOIN-US</a>
+          </li>
+        }
+      </ul>
+    </div>
   </div>
 </nav>

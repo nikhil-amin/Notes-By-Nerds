@@ -1,29 +1,27 @@
-<form #feedbackForm="ngForm" (ngSubmit)="onSubmit(feedbackForm)" class="form-style-9" >
+<form #feedbackForm="ngForm" (ngSubmit)="onSubmit(feedbackForm)" class="form-style-9" novalidate>
   <p>We would love to hear from you...</p>
   <ul>
     <li>
-      <input type="hidden" name="_id" #_id="ngModel" [(ngModel)]="feedbackService.selectedFeedback._id">
-      <input type="text" name="name" #name="ngModel" [(ngModel)]="feedbackService.selectedFeedback.name" class="field-style field-full align-none" placeholder="Name" />
+      <input type="text" name="name" [(ngModel)]="model.name" required maxlength="100"
+        class="field-style field-full align-none" placeholder="Name" aria-label="Name" />
     </li>
     <li>
-      <input type="email" name="email" #email="ngModel" [(ngModel)]="feedbackService.selectedFeedback.email" class="field-style field-full align-none" placeholder="Email" />
+      <input type="email" name="email" [(ngModel)]="model.email" required email maxlength="254"
+        class="field-style field-full align-none" placeholder="Email" aria-label="Email" />
     </li>
     <li>
-      <textarea name="message" #message="ngModel" [(ngModel)]="feedbackService.selectedFeedback.message" class="field-style" placeholder="Message"></textarea>
+      <textarea name="message" [(ngModel)]="model.message" required maxlength="2000"
+        class="field-style" placeholder="Message" aria-label="Message"></textarea>
     </li>
     <li>
-      <button class="btn btn-primary right" type="submit" [disabled]="!feedbackForm.valid">Submit</button>
+      <button class="btn btn-primary right" type="submit" [disabled]="sending()">Submit</button>
       <button class="btn btn-warning right" type="button" (click)="resetForm(feedbackForm)">Reset</button>
     </li>
-    <div class="alert alert-success" *ngIf='completeForm'>
-      <li>
-        <strong>Thank You!</strong> for your valuable feedback.
-      </li>
-    </div>
-    <div class="alert alert-danger" *ngIf='incompleteForm'>
-      <li>
-        <strong>Oops!</strong> Kindly write some message.
-      </li>
-    </div>
+    @if (sent()) {
+      <li class="alert alert-success"><strong>Thank You!</strong> for your valuable feedback.</li>
+    }
+    @if (errorMessage()) {
+      <li class="alert alert-danger"><strong>Oops!</strong> {{ errorMessage() }}</li>
+    }
   </ul>
 </form>

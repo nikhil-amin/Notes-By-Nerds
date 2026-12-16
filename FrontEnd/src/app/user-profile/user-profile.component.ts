@@ -1,36 +1,43 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+
 import { UserService } from '../shared/user.service';
-import { Router } from "@angular/router";
+import { UserProfile } from '../shared/user.model';
 
 @Component({
   selector: 'app-user-profile',
+  imports: [RouterLink],
   templateUrl: './user-profile.component.html',
-  styleUrls: ['./user-profile.component.css']
+  styleUrl: './user-profile.component.css',
 })
 export class UserProfileComponent implements OnInit {
+  private readonly userService = inject(UserService);
+  private readonly router = inject(Router);
 
-  constructor(private userService: UserService, private router: Router) { 
-    document.body.style.backgroundImage = "url('assets/homeBG.jpg')";
-  }
-  userDetails;
-  greetings = false;
+  protected readonly userDetails = signal<UserProfile | null>(null);
+  protected readonly greetings = signal(false);
+  protected readonly activeTab = signal<'details' | 'about'>('details');
+
   ngOnInit() {
-    this.greetings = true;
-    setTimeout(() => this.greetings = false, 3000);
-    this.userService.getUserProfile().subscribe(
-      res => {
-        this.userDetails = res['user'];
+    this.userService.getUserProfile().subscribe({
+      next: (res) => {
+        this.userDetails.set(res.user);
+        this.greetings.set(true);
+        setTimeout(() => this.greetings.set(false), 3000);
       },
-      err => { 
-        console.log(err);
-        
-      }
-    );
+    });
   }
 
-  onLogout(){
+  firstName(user: UserProfile) {
+    return user.fullName.split(' ')[0];
+  }
+
+  lastName(user: UserProfile) {
+    return user.fullName.split(' ').slice(1).join(' ');
+  }
+
+  onLogout() {
     this.userService.deleteToken();
     this.router.navigate(['/login']);
   }
-
 }

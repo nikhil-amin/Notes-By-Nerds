@@ -1,40 +1,38 @@
-import { Component, OnInit } from '@angular/core';
-import { NgForm } from "@angular/forms";
-import { Router } from "@angular/router";
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { UserService } from '../../shared/user.service';
 
 @Component({
   selector: 'app-sign-in',
+  imports: [FormsModule],
   templateUrl: './sign-in.component.html',
-  styleUrls: ['./sign-in.component.css']
+  styleUrl: './sign-in.component.css',
 })
 export class SignInComponent implements OnInit {
+  private readonly userService = inject(UserService);
+  private readonly router = inject(Router);
 
-  constructor(private userService: UserService, private router : Router) { }
-
-  model ={
-    email :'',
-    password:''
-  };
-  emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-  serverErrorMessages: string;
+  protected model = { email: '', password: '' };
+  protected readonly serverErrorMessages = signal('');
 
   ngOnInit() {
-    if(this.userService.isLoggedIn())
-    this.router.navigateByUrl('/userprofile');
+    if (this.userService.isLoggedIn()) {
+      this.router.navigateByUrl('/userprofile');
+    }
   }
 
-  onSubmit(form : NgForm){
-    this.userService.login(form.value).subscribe(
-      res => {
-        this.userService.setToken(res['token']);
+  onSubmit(form: NgForm) {
+    if (form.invalid) return;
+    this.userService.login(this.model).subscribe({
+      next: (res) => {
+        this.userService.setToken(res.token);
         this.router.navigateByUrl('/userprofile');
       },
-      err => {
-        this.serverErrorMessages = err.error.message;
-      }
-    );
+      error: (err) => {
+        this.serverErrorMessages.set(err.error?.message ?? 'Something went wrong. Please try again.');
+      },
+    });
   }
-
 }

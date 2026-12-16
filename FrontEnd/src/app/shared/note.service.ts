@@ -1,35 +1,45 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-// import { Observable } from 'rxjs/Observable';
-// import 'rxjs/add/operator/map';
-// import 'rxjs/add/operator/toPromise';
 
 import { Note } from './note.model';
 
+export interface NoteInput {
+  title: string;
+  author: string;
+  price: number | null;
+}
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface Stats {
+  students: number;
+  notes: number;
+}
+
+@Injectable({ providedIn: 'root' })
 export class NoteService {
-  selectedNote: Note;
-  notes: Note[];
-  readonly baseURL = 'http://127.0.0.1:3000/notes';
-
-  constructor(private http: HttpClient) { }
-
-  postNote(emp: Note) {
-    return this.http.post(this.baseURL, emp);
-  }
+  private readonly http = inject(HttpClient);
+  private readonly baseURL = '/api/notes';
 
   getNoteList() {
-    return this.http.get(this.baseURL);
+    return this.http.get<Note[]>(this.baseURL);
   }
 
-  putNote(emp: Note) {
-    return this.http.put(this.baseURL + `/${emp._id}`, emp);
+  getMyNotes() {
+    return this.http.get<Note[]>(`${this.baseURL}/mine`);
   }
 
-  deleteNote(_id: string) {
-    return this.http.delete(this.baseURL + `/${_id}`);
+  postNote(note: NoteInput) {
+    return this.http.post<Note>(this.baseURL, note);
+  }
+
+  putNote(id: string, note: NoteInput) {
+    return this.http.put<Note>(`${this.baseURL}/${id}`, note);
+  }
+
+  deleteNote(id: string) {
+    return this.http.delete<Note>(`${this.baseURL}/${id}`);
+  }
+
+  getStats() {
+    return this.http.get<Stats>('/api/stats');
   }
 }

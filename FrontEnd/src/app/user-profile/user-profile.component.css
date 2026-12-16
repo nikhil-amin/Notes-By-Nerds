@@ -83,6 +83,10 @@
 }
 
 .profile-edit-btn {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    background: #f8f9fa;
     border: none;
     border-radius: 1.5rem;
     width: 70%;

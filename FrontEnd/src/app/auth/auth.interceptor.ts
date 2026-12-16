@@ -1,32 +1,28 @@
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from "@angular/common/http";
-import { Injectable } from '@angular/core';
-import { tap } from 'rxjs/operators';
-import { Router } from "@angular/router";
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
-import { UserService } from "../shared/user.service";
+import { UserService } from '../shared/user.service';
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
+// Adds the sign-in token to API calls and sends the user to sign in again when it has expired.
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const userService = inject(UserService);
+  const router = inject(Router);
+  const token = userService.getToken();
 
-    constructor(private userService : UserService,private router : Router){}
+  const authReq =
+    token && req.url.startsWith('/api')
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : req;
 
-    intercept(req: HttpRequest<any>, next: HttpHandler) {
-
-        if (req.headers.get('noauth'))
-            return next.handle(req.clone());
-        else {
-            const clonedreq = req.clone({
-                headers: req.headers.set("Authorization", "Bearer " + this.userService.getToken())
-            });
-            return next.handle(clonedreq).pipe(
-                tap(
-                    event => { },
-                    err => {
-                        if (err.error.auth == false) {
-                            this.router.navigateByUrl('/');
-                        }
-                    })
-            );
-        }
-    }
-} 
+  return next(authReq).pipe(
+    catchError((err: unknown) => {
+      if (err instanceof HttpErrorResponse && err.status === 401 && err.error?.auth === false) {
+        userService.deleteToken();
+        router.navigateByUrl('/login');
+      }
+      return throwError(() => err);
+    }),
+  );
+};

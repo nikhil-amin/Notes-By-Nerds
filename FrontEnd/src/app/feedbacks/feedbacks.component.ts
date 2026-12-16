@@ -1,54 +1,48 @@
-import { Component, OnInit } from '@angular/core';
-import { NgForm } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
 
 import { FeedbackService } from '../shared/feedback.service';
 import { Feedback } from '../shared/feedback.model';
 
-var completeForm : boolean;
-var incompleteForm : boolean;
-
 @Component({
   selector: 'app-feedbacks',
+  imports: [FormsModule],
   templateUrl: './feedbacks.component.html',
-  styleUrls: ['./feedbacks.component.css'],
-  providers: [FeedbackService]
+  styleUrl: './feedbacks.component.css',
 })
-export class FeedbacksComponent implements OnInit {
-  completeForm = false;
-  incompleteForm = false;
-  constructor(private feedbackService: FeedbackService) { 
-    document.body.style.backgroundImage = "url('assets/homeBG.jpg')";
-  }
+export class FeedbacksComponent {
+  private readonly feedbackService = inject(FeedbackService);
 
-  ngOnInit() {
-    this.resetForm();
-  }
+  protected model: Feedback = { name: '', email: '', message: '' };
+  protected readonly sent = signal(false);
+  protected readonly errorMessage = signal('');
+  protected readonly sending = signal(false);
 
-  resetForm(form?: NgForm) {
-    if (form)
-      form.reset();
-    this.feedbackService.selectedFeedback = {
-      _id: "",
-      name: "",
-      email: "",
-      message: ""
-    }
+  resetForm(form: NgForm) {
+    form.resetForm();
+    this.model = { name: '', email: '', message: '' };
+    this.errorMessage.set('');
   }
 
   onSubmit(form: NgForm) {
-    if (form.value.message != "") {
-      this.feedbackService.postFeedback(form.value).subscribe((res) => {
+    if (form.invalid) {
+      this.errorMessage.set('Kindly fill in your name, a valid email and a message.');
+      return;
+    }
+    this.sending.set(true);
+    this.feedbackService.postFeedback(this.model).subscribe({
+      next: () => {
+        this.sending.set(false);
         this.resetForm(form);
-        this.completeForm = true;
-        setTimeout(() => this.completeForm = false, 4000);
-        this.incompleteForm = false;
-      });
-    }
-    else {
-      this.completeForm = false;
-      this.incompleteForm = true;
-      setTimeout(() => this.incompleteForm = false, 4000);
-    }
+        this.sent.set(true);
+        setTimeout(() => this.sent.set(false), 4000);
+      },
+      error: (err) => {
+        this.sending.set(false);
+        this.errorMessage.set(
+          Array.isArray(err.error) ? err.error.join(' ') : 'Something went wrong. Please try again.',
+        );
+      },
+    });
   }
-
 }

@@ -1,104 +1,108 @@
-import { Component, OnInit } from '@angular/core';
-import { NgForm } from '@angular/forms';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
 
-import { NoteService } from '../shared/note.service';
+import { NoteInput, NoteService } from '../shared/note.service';
 import { Note } from '../shared/note.model';
 import { UserService } from '../shared/user.service';
+import { UserProfile } from '../shared/user.model';
 
-// declare var M: any;
+type Tab = 'addnotes' | 'yournotes';
 
 @Component({
   selector: 'app-control-panel',
+  imports: [FormsModule],
   templateUrl: './control-panel.component.html',
-  styleUrls: ['./control-panel.component.css'],
-  providers: [NoteService]
+  styleUrl: './control-panel.component.css',
 })
 export class ControlPanelComponent implements OnInit {
-  submitSuccess = false;
-  updateSuccess = false;
-  deleteSuccess = false;
-  activeTab = 'yournotes';
-  userDetails;
+  private readonly noteService = inject(NoteService);
+  private readonly userService = inject(UserService);
 
-  constructor(private userService: UserService, private noteService: NoteService) { 
-    document.body.style.backgroundImage = "url('assets/homeBG.jpg')";
-  }
+  protected readonly activeTab = signal<Tab>('yournotes');
+  protected readonly notes = signal<Note[]>([]);
+  protected readonly userDetails = signal<UserProfile | null>(null);
+  protected readonly notification = signal('');
+  protected readonly errorMessages = signal<string[]>([]);
+
+  /** The note being edited, or null when adding a new one. */
+  protected editingId: string | null = null;
+  protected model: NoteInput = this.emptyNote();
 
   ngOnInit() {
-    this.resetForm();
     this.refreshNoteList();
-    this.userService.loginStatusEmitter.subscribe(status => {
-      this.getUserDetails();
+    this.userService.getUserProfile().subscribe({
+      next: (res) => this.userDetails.set(res.user),
     });
-    this.getUserDetails();
   }
 
-  getUserDetails(){
-    this.userService.getUserProfile().subscribe(
-    res => {
-      this.userDetails = res['user'];
-    }, err => { 
-      console.log(err);
-    });
+  private emptyNote(): NoteInput {
+    return { title: '', author: '', price: null };
+  }
+
+  private notify(message: string) {
+    this.notification.set(message);
+    setTimeout(() => this.notification.set(''), 3000);
+  }
+
+  private showErrors(err: { error?: unknown }) {
+    this.errorMessages.set(
+      Array.isArray(err.error)
+        ? (err.error as string[])
+        : [(err.error as { message?: string })?.message ?? 'Something went wrong. Please try again.'],
+    );
+  }
+
+  switchTab(tab: Tab) {
+    this.activeTab.set(tab);
   }
 
   resetForm(form?: NgForm) {
-    if (form)
-      form.reset();
-    this.noteService.selectedNote = {
-      _id: "",
-      title: "",
-      author: "",
-      price: "",
-      uploaderName: "",
-      uploaderEmail: ""
-    }
+    form?.resetForm();
+    this.model = this.emptyNote();
+    this.editingId = null;
+    this.errorMessages.set([]);
   }
 
   refreshNoteList() {
-    this.noteService.getNoteList().subscribe((res) => {
-      this.noteService.notes = res as Note[];
+    this.noteService.getMyNotes().subscribe({
+      next: (notes) => this.notes.set(notes),
     });
   }
 
   onSubmit(form: NgForm) {
-    if (form.value._id == "") {
-      this.noteService.postNote(form.value).subscribe((res) => {
+    if (form.invalid) return;
+    const request = this.editingId
+      ? this.noteService.putNote(this.editingId, this.model)
+      : this.noteService.postNote(this.model);
+    const message = this.editingId ? 'Notes Updated Successfully!' : 'New Notes Added Successfully!';
+
+    request.subscribe({
+      next: () => {
         this.resetForm(form);
         this.refreshNoteList();
-        this.activeTab = 'yournotes';
-        this.submitSuccess = true;
-        setTimeout(() => this.submitSuccess = false, 3000);
-      });
-    }
-    else {
-      this.noteService.putNote(form.value).subscribe((res) => {
-        this.resetForm(form);
-        this.refreshNoteList();
-        this.activeTab = 'yournotes';
-        this.updateSuccess = true;
-        setTimeout(() => this.updateSuccess = false, 3000);
-      });
-    }
+        this.activeTab.set('yournotes');
+        this.notify(message);
+      },
+      error: (err) => this.showErrors(err),
+    });
   }
 
-  switchTab(activeTab){
-    this.activeTab = activeTab;
-  }
   onEdit(note: Note) {
-    this.noteService.selectedNote = note;
-    this.activeTab = 'addnotes';
-  }
-  
-  onDelete(_id: string, form: NgForm) {
-    if (confirm('Are you sure to delete this notes ?') == true) {
-      this.noteService.deleteNote(_id).subscribe((res) => {
-        this.refreshNoteList();
-        this.resetForm(form);
-        this.deleteSuccess = true;
-        setTimeout(() => this.deleteSuccess = false, 3000);
-      });
-    }
+    this.editingId = note._id;
+    this.model = { title: note.title, author: note.author, price: note.price };
+    this.errorMessages.set([]);
+    this.activeTab.set('addnotes');
   }
 
+  onDelete(note: Note) {
+    if (!confirm(`Are you sure you want to delete "${note.title}"?`)) return;
+    this.noteService.deleteNote(note._id).subscribe({
+      next: () => {
+        if (this.editingId === note._id) this.resetForm();
+        this.refreshNoteList();
+        this.notify('Notes Deleted Successfully!');
+      },
+      error: (err) => this.showErrors(err),
+    });
+  }
 }

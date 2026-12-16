@@ -1,17 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-user',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './user.component.html',
-  styleUrls: ['./user.component.css']
+  styleUrl: './user.component.css',
 })
-export class UserComponent implements OnInit {
-
-  constructor() { 
-    document.body.style.backgroundImage = "url('assets/homeBG.jpg')";
-  }
-
-  ngOnInit() {
-  }
-
-}
+export class UserComponent {}

@@ -51,7 +51,7 @@
     background: linear-gradient(to bottom, #5fbae9 5%, #5fbae9 100%);
     background-color: #5fbae9;
 }
-.form-style-9 ul li button[type="button"]:hover, {
+.form-style-9 ul li button[type="button"]:hover {
     background: linear-gradient(to bottom, #FA762A 5%, #FA762A 100%);
     background-color: #FA762A;
 }
