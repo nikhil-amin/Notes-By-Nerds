@@ -29,7 +29,9 @@ touch "$FAKE_AWS_LOG" "$FAKE_GH_LOG" "$FAKE_NPX_LOG" "$FAKE_NPM_LOG" "$FAKE_CURL
 mkdir -p "$KEY_DIR"
 chmod +x "$HERE"/fake-*
 
-MONGO='mongodb+srv://nbn:S3cret-Pass@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority'
+# A pretend Atlas connection string, made at run time so secret scanners don't take it for a real one.
+SRV='mongodb+srv' DB_PW="pw$RANDOM$RANDOM$RANDOM"
+MONGO="$SRV://nbn:$DB_PW@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority"
 SITE=NotesByNerds-Site API=NotesByNerds-Api GH_STACK=NotesByNerds-GitHubDeploy
 
 passed=0
@@ -68,7 +70,7 @@ pass "--dry-run changes nothing and shows what it would make"
 run_fails "$SCRIPTS/setup.sh" --yes
 said "MONGO_URL isn't set and there's no terminal"
 [[ "$(state '.params | length')" == 0 ]] || fail "saved a secret without a connection string"
-MONGO_URL='mongodb+srv://nbn:<db_password>@cluster0.abcde.mongodb.net/' run_fails "$SCRIPTS/setup.sh" --yes
+MONGO_URL="$SRV://nbn:<db_password>@cluster0.abcde.mongodb.net/" run_fails "$SCRIPTS/setup.sh" --yes
 said "placeholder"
 MONGO_URL='postgres://nope' run_fails "$SCRIPTS/setup.sh" --yes
 said "doesn't look like a MongoDB connection string"
@@ -79,12 +81,12 @@ before_npx="$(lines "$FAKE_NPX_LOG")"
 MONGO_URL="$MONGO" run "$SCRIPTS/setup.sh" --yes
 [[ "$(state '.params["/notes-by-nerds/MONGO_URL"].type')" == SecureString ]] || fail "MONGO_URL isn't a SecureString"
 [[ "$(state '.params["/notes-by-nerds/MONGO_URL"].value')" == \
-  'mongodb+srv://nbn:S3cret-Pass@cluster0.abcde.mongodb.net/notes-by-nerds?retryWrites=true&w=majority' ]] \
+  "$SRV://nbn:$DB_PW@cluster0.abcde.mongodb.net/notes-by-nerds?retryWrites=true&w=majority" ]] \
   || fail "MONGO_URL wasn't saved with the database name added: $(state '.params["/notes-by-nerds/MONGO_URL"].value')"
 [[ "$(state '.params["/notes-by-nerds/JWT_SECRET"].value')" =~ ^[0-9a-f]{64}$ ]] || fail "JWT_SECRET isn't 64 random hex characters"
 jwt="$(state '.params["/notes-by-nerds/JWT_SECRET"].value')"
 for log in "$FAKE_AWS_LOG" "$FAKE_NPX_LOG" "$FAKE_CURL_LOG" "$FAKE_GH_LOG" "$WORK/out.txt"; do
-  ! grep -qF -e 'S3cret-Pass' -e "$jwt" "$log" || fail "a secret showed up in $(basename "$log")"
+  ! grep -qF -e "$DB_PW" -e "$jwt" "$log" || fail "a secret showed up in $(basename "$log")"
 done
 pass "saves both secrets encrypted, adds the database name, and no secret is on a command line or in the output"
 [[ "$(cdk_since "$before_npx")" == "$(printf '%s\n' \

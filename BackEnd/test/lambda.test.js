@@ -71,14 +71,15 @@ test('lambda handler answers the browser preflight for the site address', async 
 
 test('lambda handler signs up and signs in through API Gateway events', async () => {
     const email = `lambda-${Date.now()}@example.com`;
+    const secret = `pw-${Math.random().toString(36).slice(2)}`; // made per run, not a real password
     const json = { 'content-type': 'application/json' };
     const reg = await handler(
-        httpEvent('POST', '/api/register', { headers: json, body: { fullName: 'Lambda Nerd', email, password: 'password123' } }),
+        httpEvent('POST', '/api/register', { headers: json, body: { fullName: 'Lambda Nerd', email, password: secret } }),
         {},
     );
     assert.equal(reg.statusCode, 201);
     const auth = await handler(
-        httpEvent('POST', '/api/authenticate', { headers: json, body: { email, password: 'password123' } }),
+        httpEvent('POST', '/api/authenticate', { headers: json, body: { email, password: secret } }),
         {},
     );
     assert.equal(auth.statusCode, 200);
