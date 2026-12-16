@@ -1,1 +1,4 @@
 .env
+
+# Settings for the deploy scripts (deploy/settings.example.env)
+deploy/settings.env

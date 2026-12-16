@@ -1,0 +1,44 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SeeTheStacks",
+      "Effect": "Allow",
+      "Action": ["cloudformation:DescribeStacks", "cloudformation:DescribeStackEvents", "cloudformation:ListStacks"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "SeeTheApi",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunctionConfiguration",
+        "lambda:GetFunctionConcurrency",
+        "lambda:ListFunctions",
+        "apigateway:GET",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListMetrics"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadTheApiLogs",
+      "Effect": "Allow",
+      "Action": ["logs:DescribeLogStreams", "logs:FilterLogEvents", "logs:GetLogEvents", "logs:StartLiveTail"],
+      "Resource": "arn:aws:logs:YOUR-REGION:YOUR-ACCOUNT-ID:log-group:YOUR-LOG-GROUP*"
+    },
+    {
+      "Sid": "ListLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "*"
+    },
+    {
+      "Sid": "SeeTheSite",
+      "Effect": "Allow",
+      "Action": ["amplify:ListApps", "amplify:GetApp", "amplify:GetBranch", "amplify:ListBranches", "amplify:ListJobs",
+        "amplify:GetJob", "amplify:GetDomainAssociation", "amplify:ListDomainAssociations"],
+      "Resource": "*"
+    }
+  ]
+}

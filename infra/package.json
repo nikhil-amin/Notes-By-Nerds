@@ -1,0 +1,28 @@
+{
+  "name": "notes-by-nerds-infra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AWS CDK setup that runs the Notes-By-Nerds API on Lambda behind API Gateway.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "cdk": "cdk",
+    "synth": "cdk synth --all",
+    "deploy": "cdk deploy NotesByNerds-Api",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "aws-cdk": "^2.1151.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.2"
+  }
+}
