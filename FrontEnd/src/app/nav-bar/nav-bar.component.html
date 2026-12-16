@@ -68,5 +68,15 @@
         }
       </div>
     </div>
+
+    <button
+      class="theme-toggle"
+      type="button"
+      [attr.aria-label]="isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      [attr.title]="isDark() ? 'Light theme' : 'Dark theme'"
+      (click)="theme.toggle()"
+    >
+      <span class="fa" [class.fa-sun-o]="isDark()" [class.fa-moon-o]="!isDark()" aria-hidden="true"></span>
+    </button>
   </nav>
 </header>

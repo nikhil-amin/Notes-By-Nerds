@@ -20,6 +20,15 @@
 .notes-card[data-tone='amber'] { --tab-bg: #ffe6bd; --tab-ink: #6f4300; }
 .notes-card[data-tone='pink'] { --tab-bg: #fbd6e8; --tab-ink: #7a1b4c; }
 
+/* Dark: the same hues, deepened, with light lettering. */
+:host-context([data-theme='dark']) .notes-card { --tab-bg: #2c3830; --tab-ink: #cbd8cf; }
+:host-context([data-theme='dark']) .notes-card[data-tone='blue'] { --tab-bg: #1e3254; --tab-ink: #bdd5ff; }
+:host-context([data-theme='dark']) .notes-card[data-tone='coral'] { --tab-bg: #4b261b; --tab-ink: #ffc6b2; }
+:host-context([data-theme='dark']) .notes-card[data-tone='violet'] { --tab-bg: #302654; --tab-ink: #d8cbff; }
+:host-context([data-theme='dark']) .notes-card[data-tone='teal'] { --tab-bg: #143f3a; --tab-ink: #a8e8de; }
+:host-context([data-theme='dark']) .notes-card[data-tone='amber'] { --tab-bg: #473310; --tab-ink: #ffd99c; }
+:host-context([data-theme='dark']) .notes-card[data-tone='pink'] { --tab-bg: #4a213b; --tab-ink: #f9bfdb; }
+
 /* The subject sits on a divider tab, like the tabs in a ring binder. */
 .tab {
   position: absolute;
@@ -93,7 +102,7 @@
   padding: 0 12px;
   border-radius: 6px;
   background: var(--highlight);
-  color: var(--ink);
+  color: var(--on-highlight);
   font-weight: 750;
   font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
