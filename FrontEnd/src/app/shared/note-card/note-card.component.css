@@ -1,0 +1,120 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.notes-card {
+  --tab-bg: #e4e9e5;
+  --tab-ink: #34433a;
+  position: relative;
+  height: 100%;
+  padding-top: 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+.notes-card[data-tone='blue'] { --tab-bg: #d7e6ff; --tab-ink: #163d78; }
+.notes-card[data-tone='coral'] { --tab-bg: #ffdccf; --tab-ink: #862b12; }
+.notes-card[data-tone='violet'] { --tab-bg: #e6dcff; --tab-ink: #462987; }
+.notes-card[data-tone='teal'] { --tab-bg: #c9ece6; --tab-ink: #0e5048; }
+.notes-card[data-tone='amber'] { --tab-bg: #ffe6bd; --tab-ink: #6f4300; }
+.notes-card[data-tone='pink'] { --tab-bg: #fbd6e8; --tab-ink: #7a1b4c; }
+
+/* The subject sits on a divider tab, like the tabs in a ring binder. */
+.tab {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  max-width: calc(100% - 36px);
+  z-index: 1;
+  height: 27px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--tab-bg);
+  color: var(--tab-ink);
+  border-radius: 9px 9px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px var(--radius) var(--radius) var(--radius);
+  padding: 18px 20px 20px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.notes-card:hover .body {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.notes-title {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.by {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.notes-author {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+}
+
+.price {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.price.free {
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+}
+
+.seller {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.contact {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-card:hover .body {
+    transform: none;
+  }
+}

@@ -1,32 +1,77 @@
-<div class="heading">
-  <h2>* * * Bookshelf * * *</h2>
-</div>
-<div class="padding container">
-  <div class="search">
-    <input type="search" class="form-control" placeholder="Search by title or author"
-      aria-label="Search notes by title or author" [ngModel]="search()" (ngModelChange)="search.set($event)" />
-  </div>
-  <div class="notes-container">
-    @for (note of filtered(); track note._id) {
-      <div class="notes-card">
-        <div class="notes-details">
-          <img class="notes-image" src="assets/notes.jpg" alt="" />
-          <div class="notes-desc">
-            <p class="notes-title">{{ note.title }}</p>
-            <p>by <span class="notes-author">{{ note.author }}</span></p>
-            @if (note.price) {
-              <p>at <span class="notes-price">&#8377;{{ note.price }}/-</span></p>
-            } @else {
-              <p><span class="notes-price">Free</span></p>
-            }
-            <p>Contact: <a class="notes-uploaderEmail" [href]="'mailto:' + note.uploaderEmail">{{ note.uploaderEmail }}</a></p>
-          </div>
-        </div>
+<div class="page">
+  <header class="page-head head">
+    <div>
+      <h1 class="page-title">Notes</h1>
+      <p class="page-lede">Class notes and textbooks from seniors. Email the seller to arrange the hand-over.</p>
+    </div>
+    <a class="btn btn-outline-primary" [routerLink]="loggedIn() ? '/control-panel' : '/signup'" [queryParams]="loggedIn() ? { tab: 'add' } : null">
+      <span class="fa fa-plus" aria-hidden="true"></span> List your notes
+    </a>
+  </header>
+
+  <div class="tools">
+    <label class="search">
+      <span class="fa fa-search" aria-hidden="true"></span>
+      <span class="visually-hidden">Search notes</span>
+      <input type="search" class="form-control" placeholder="Search by title, author or subject"
+        [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </label>
+
+    @if (subjects().length || notes().length) {
+      <div class="chips" role="group" aria-label="Filter notes">
+        <button type="button" class="chip" [class.on]="!subject()" [attr.aria-pressed]="!subject()" (click)="subject.set(null)">
+          All subjects
+        </button>
+        @for (name of subjects(); track name) {
+          <button type="button" class="chip" [class.on]="subject() === name" [attr.aria-pressed]="subject() === name"
+            (click)="toggleSubject(name)">{{ name }}</button>
+        }
+        <span class="chip-gap" aria-hidden="true"></span>
+        <button type="button" class="chip chip-free" [class.on]="freeOnly()" [attr.aria-pressed]="freeOnly()"
+          (click)="freeOnly.set(!freeOnly())">
+          <span class="fa" [class.fa-check]="freeOnly()" [class.fa-gift]="!freeOnly()" aria-hidden="true"></span>
+          Free only
+        </button>
       </div>
-    } @empty {
-      @if (!loading()) {
-        <p class="empty">{{ search() ? 'No notes match your search.' : 'No notes listed yet. Be the first to share yours!' }}</p>
-      }
     }
   </div>
+
+  @if (loading()) {
+    <div class="grid" aria-busy="true" aria-label="Loading notes">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <div class="empty panel">
+      <span class="fa fa-plug" aria-hidden="true"></span>
+      <h2>Notes couldn't load</h2>
+      <p>The server didn't answer. Check your connection and reload the page.</p>
+    </div>
+  } @else {
+    <p class="result-count" aria-live="polite">
+      {{ filtered().length }} {{ filtered().length === 1 ? 'listing' : 'listings' }}
+      @if (filtering()) {
+        <button type="button" class="btn btn-link p-0 clear" (click)="clearFilters()">Clear filters</button>
+      }
+    </p>
+    <div class="grid">
+      @for (note of filtered(); track note._id) {
+        <app-note-card [note]="note" />
+      } @empty {
+        <div class="empty panel">
+          <span class="fa fa-book" aria-hidden="true"></span>
+          @if (filtering()) {
+            <h2>No notes match</h2>
+            <p>Try another word, or clear the filters to see every listing.</p>
+            <button type="button" class="btn btn-outline-primary" (click)="clearFilters()">Clear filters</button>
+          } @else {
+            <h2>No notes listed yet</h2>
+            <p>Finished a course? List your old notes and help a junior out.</p>
+            <a class="btn btn-primary" [routerLink]="loggedIn() ? '/control-panel' : '/signup'">List your notes</a>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

@@ -26,7 +26,7 @@ export class FeedbacksComponent {
 
   onSubmit(form: NgForm) {
     if (form.invalid) {
-      this.errorMessage.set('Kindly fill in your name, a valid email and a message.');
+      this.errorMessage.set('Fill in your name, a valid email and a message.');
       return;
     }
     this.sending.set(true);

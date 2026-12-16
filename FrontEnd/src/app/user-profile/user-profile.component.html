@@ -1,77 +1,60 @@
-@if (userDetails(); as user) {
-  <div class="container emp-profile">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="profile-img">
-          <img src="assets/profile.jpg" alt="" />
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="profile-head">
-          <h5>{{ user.fullName.toUpperCase() }}</h5>
+<div class="page page-narrow">
+  @if (userDetails(); as user) {
+    <section class="panel profile">
+      <div class="who">
+        <span class="avatar" aria-hidden="true">{{ initials(user) }}</span>
+        <div>
+          <h1 class="page-title">{{ user.fullName }}</h1>
           @if (user.city) {
-            <h6>{{ user.city }}</h6>
-          }
-          <ul class="nav nav-tabs" role="tablist">
-            <li class="nav-item">
-              <button type="button" class="nav-link" role="tab" [class.active]="activeTab() === 'details'"
-                [attr.aria-selected]="activeTab() === 'details'" (click)="activeTab.set('details')">Details</button>
-            </li>
-            <li class="nav-item">
-              <button type="button" class="nav-link" role="tab" [class.active]="activeTab() === 'about'"
-                [attr.aria-selected]="activeTab() === 'about'" (click)="activeTab.set('about')">About</button>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div class="col-md-2">
-        <a class="profile-edit-btn" routerLink="/control-panel">My Notes</a>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-md-4"></div>
-      <div class="col-md-8">
-        <div class="tab-content profile-tab">
-          @if (activeTab() === 'details') {
-            <div class="tab-pane show active" role="tabpanel">
-              <div class="row">
-                <div class="col-md-6"><label>First Name</label></div>
-                <div class="col-md-6"><p>{{ firstName(user) }}</p></div>
-              </div>
-              <div class="row">
-                <div class="col-md-6"><label>Last Name</label></div>
-                <div class="col-md-6"><p>{{ lastName(user) || '-' }}</p></div>
-              </div>
-              <div class="row">
-                <div class="col-md-6"><label>Email</label></div>
-                <div class="col-md-6"><p>{{ user.email }}</p></div>
-              </div>
-              <div class="row">
-                <div class="col-md-6"><label>City</label></div>
-                <div class="col-md-6"><p>{{ user.city || '-' }}</p></div>
-              </div>
-            </div>
-          } @else {
-            <div class="tab-pane show active" role="tabpanel">
-              <div class="row">
-                <p class="user-paragraph" style="color: #000000">
-                  Wassup {{ firstName(user) }}...! Welcome to the NotesByNerds family. You cannot buy
-                  happiness but you can buy books and that's kind of the same thing. Getting notes on
-                  NotesByNerds is as easy as a 4 step recipe: <br />
-                  * Search <br />
-                  * Choose <br />
-                  * Contact the senior <br />
-                  * Enlighten
-                </p>
-              </div>
-            </div>
+            <p class="city"><span class="fa fa-map-marker" aria-hidden="true"></span> {{ user.city }}</p>
           }
         </div>
+        <a class="btn btn-primary my-notes" routerLink="/control-panel">
+          <span class="fa fa-book" aria-hidden="true"></span> My notes
+        </a>
       </div>
-    </div>
-  </div>
 
-  @if (greetings()) {
-    <div id="notification" role="status">Welcome {{ firstName(user) }}...!</div>
+      <div class="segmented tabs" role="tablist" aria-label="Profile">
+        <button type="button" role="tab" id="tab-details" aria-controls="panel-details"
+          [class.active]="activeTab() === 'details'" [attr.aria-selected]="activeTab() === 'details'"
+          (click)="activeTab.set('details')">Details</button>
+        <button type="button" role="tab" id="tab-about" aria-controls="panel-about"
+          [class.active]="activeTab() === 'about'" [attr.aria-selected]="activeTab() === 'about'"
+          (click)="activeTab.set('about')">About</button>
+      </div>
+
+      @if (activeTab() === 'details') {
+        <dl class="details" role="tabpanel" id="panel-details" aria-labelledby="tab-details">
+          <div><dt>First name</dt><dd>{{ firstName(user) }}</dd></div>
+          <div><dt>Last name</dt><dd>{{ lastName(user) || '–' }}</dd></div>
+          <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+          <div><dt>City</dt><dd>{{ user.city || '–' }}</dd></div>
+        </dl>
+      } @else {
+        <div class="about" role="tabpanel" id="panel-about" aria-labelledby="tab-about">
+          <p>
+            Wassup {{ firstName(user) }}! Welcome to the NotesByNerds family. You cannot buy happiness but you
+            can buy books, and that's kind of the same thing. Getting notes on NotesByNerds is as easy as a
+            4 step recipe:
+          </p>
+          <ol>
+            <li>Search</li>
+            <li>Choose</li>
+            <li>Contact the senior</li>
+            <li>Enlighten</li>
+          </ol>
+        </div>
+      }
+    </section>
+
+    @if (greetings()) {
+      <div class="toast-note" role="status">
+        <span class="fa fa-hand-peace-o" aria-hidden="true"></span> Welcome, {{ firstName(user) }}!
+      </div>
+    }
+  } @else {
+    <section class="panel profile loading" aria-busy="true" aria-label="Loading your profile">
+      <span class="avatar"></span>
+    </section>
   }
-}
+</div>

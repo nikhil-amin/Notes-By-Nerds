@@ -1,0 +1,25 @@
+main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 0;
+  transform: translateY(-150%);
+  z-index: 2000;
+  padding: 10px 16px;
+  background: var(--surface);
+  color: var(--brand-strong);
+  font-weight: 650;
+  border-radius: var(--radius-sm);
+  transition: transform 160ms var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: translateY(12px);
+  box-shadow: var(--shadow-lift);
+}

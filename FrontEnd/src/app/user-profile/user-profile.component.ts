@@ -32,6 +32,15 @@ export class UserProfileComponent implements OnInit {
     return user.fullName.split(' ')[0];
   }
 
+  initials(user: UserProfile) {
+    return user.fullName
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
+  }
+
   lastName(user: UserProfile) {
     return user.fullName.split(' ').slice(1).join(' ');
   }

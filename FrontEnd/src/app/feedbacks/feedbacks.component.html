@@ -1,27 +1,47 @@
-<form #feedbackForm="ngForm" (ngSubmit)="onSubmit(feedbackForm)" class="form-style-9" novalidate>
-  <p>We would love to hear from you...</p>
-  <ul>
-    <li>
-      <input type="text" name="name" [(ngModel)]="model.name" required maxlength="100"
-        class="field-style field-full align-none" placeholder="Name" aria-label="Name" />
-    </li>
-    <li>
-      <input type="email" name="email" [(ngModel)]="model.email" required email maxlength="254"
-        class="field-style field-full align-none" placeholder="Email" aria-label="Email" />
-    </li>
-    <li>
-      <textarea name="message" [(ngModel)]="model.message" required maxlength="2000"
-        class="field-style" placeholder="Message" aria-label="Message"></textarea>
-    </li>
-    <li>
-      <button class="btn btn-primary right" type="submit" [disabled]="sending()">Submit</button>
-      <button class="btn btn-warning right" type="button" (click)="resetForm(feedbackForm)">Reset</button>
-    </li>
+<div class="page page-narrow">
+  <header class="page-head">
+    <h1 class="page-title">Contact us</h1>
+    <p class="page-lede">We would love to hear from you. Tell us what's working, what isn't, or what you'd like to see.</p>
+  </header>
+
+  <form #feedbackForm="ngForm" (ngSubmit)="onSubmit(feedbackForm)" class="panel" novalidate>
+    <div class="row g-3">
+      <div class="col-sm-6 field">
+        <label for="fb-name">Name</label>
+        <input id="fb-name" type="text" name="name" #name="ngModel" [(ngModel)]="model.name" required maxlength="100"
+          class="form-control" autocomplete="name" [class.is-invalid]="feedbackForm.submitted && name.invalid" />
+      </div>
+      <div class="col-sm-6 field">
+        <label for="fb-email">Email</label>
+        <input id="fb-email" type="email" name="email" #email="ngModel" [(ngModel)]="model.email" required email
+          maxlength="254" class="form-control" autocomplete="email"
+          [class.is-invalid]="feedbackForm.submitted && email.invalid" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="fb-message">Message</label>
+      <textarea id="fb-message" name="message" #message="ngModel" [(ngModel)]="model.message" required maxlength="2000"
+        class="form-control" [class.is-invalid]="feedbackForm.submitted && message.invalid"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit" [disabled]="sending()">
+        {{ sending() ? 'Sending…' : 'Send message' }}
+      </button>
+      <button class="btn btn-quiet" type="button" (click)="resetForm(feedbackForm)">Clear</button>
+    </div>
+
     @if (sent()) {
-      <li class="alert alert-success"><strong>Thank You!</strong> for your valuable feedback.</li>
+      <div class="notice notice-success" role="status">
+        <span class="fa fa-check-circle" aria-hidden="true"></span>
+        <span><strong>Thank you!</strong> Your message has reached us.</span>
+      </div>
     }
     @if (errorMessage()) {
-      <li class="alert alert-danger"><strong>Oops!</strong> {{ errorMessage() }}</li>
+      <div class="notice notice-error" role="alert">
+        <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
+        <span>{{ errorMessage() }}</span>
+      </div>
     }
-  </ul>
-</form>
+  </form>
+</div>

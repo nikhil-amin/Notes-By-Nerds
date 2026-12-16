@@ -1,54 +1,66 @@
-<div>
-  <img src="assets/users.png" id="icon" alt="" />
-</div>
+<h1 class="title">Create your account</h1>
 <form #signUpForm="ngForm" (ngSubmit)="onSubmit(signUpForm)" novalidate>
-  <input type="text" #fullName="ngModel" [(ngModel)]="model.fullName" name="fullName" placeholder="Full Name"
-    aria-label="Full name" autocomplete="name" required maxlength="100"
-    [class.invalid-textbox]="signUpForm.submitted && fullName.invalid" />
-  @if (signUpForm.submitted && fullName.invalid) {
-    <div><label class="validation-message">This field is required.</label></div>
-  }
-  <input type="text" #city="ngModel" [(ngModel)]="model.city" name="city" placeholder="City"
-    aria-label="City" autocomplete="address-level2" required maxlength="100"
-    [class.invalid-textbox]="signUpForm.submitted && city.invalid" />
-  @if (signUpForm.submitted && city.invalid) {
-    <div><label class="validation-message">This field is required.</label></div>
-  }
-  <input type="email" #email="ngModel" [(ngModel)]="model.email" name="email" placeholder="Email"
-    aria-label="Email" autocomplete="email" required email
-    [class.invalid-textbox]="signUpForm.submitted && email.invalid" />
-  @if (signUpForm.submitted && email.errors) {
-    <div>
+  <div class="field">
+    <label for="su-name">Full name</label>
+    <input id="su-name" type="text" #fullName="ngModel" [(ngModel)]="model.fullName" name="fullName" class="form-control"
+      autocomplete="name" required maxlength="100" [class.is-invalid]="signUpForm.submitted && fullName.invalid" />
+    @if (signUpForm.submitted && fullName.invalid) {
+      <p class="field-error">Enter your name.</p>
+    }
+  </div>
+  <div class="field">
+    <label for="su-city">City</label>
+    <input id="su-city" type="text" #city="ngModel" [(ngModel)]="model.city" name="city" class="form-control"
+      autocomplete="address-level2" required maxlength="100" [class.is-invalid]="signUpForm.submitted && city.invalid" />
+    @if (signUpForm.submitted && city.invalid) {
+      <p class="field-error">Enter your city.</p>
+    }
+  </div>
+  <div class="field">
+    <label for="su-email">Email</label>
+    <input id="su-email" type="email" #email="ngModel" [(ngModel)]="model.email" name="email" class="form-control"
+      autocomplete="email" required email [class.is-invalid]="signUpForm.submitted && email.invalid" />
+    <p class="hint">Juniors email you here about your listings.</p>
+    @if (signUpForm.submitted && email.errors) {
       @if (email.hasError('required')) {
-        <label class="validation-message">This field is required.</label>
+        <p class="field-error">Enter your email address.</p>
       } @else {
-        <label class="validation-message">Invalid email address.</label>
+        <p class="field-error">That email address doesn't look right.</p>
       }
-    </div>
-  }
-  <input type="password" #password="ngModel" [(ngModel)]="model.password" name="password" placeholder="Password"
-    aria-label="Password" autocomplete="new-password" minlength="8" maxlength="72" required
-    [class.invalid-textbox]="signUpForm.submitted && password.invalid" />
-  @if (signUpForm.submitted && password.errors) {
-    <div>
+    }
+  </div>
+  <div class="field">
+    <label for="su-password">Password</label>
+    <input id="su-password" type="password" #password="ngModel" [(ngModel)]="model.password" name="password"
+      class="form-control" autocomplete="new-password" minlength="8" maxlength="72" required
+      [class.is-invalid]="signUpForm.submitted && password.invalid" />
+    <p class="hint">At least 8 characters.</p>
+    @if (signUpForm.submitted && password.errors) {
       @if (password.hasError('required')) {
-        <label class="validation-message">This field is required.</label>
+        <p class="field-error">Choose a password.</p>
       } @else {
-        <label class="validation-message">Enter at least 8 characters.</label>
+        <p class="field-error">Use at least 8 characters.</p>
       }
-    </div>
-  }
-  <input type="submit" value="Sign Up" />
+    }
+  </div>
+  <button class="btn btn-primary w-100" type="submit">Create account</button>
 </form>
 
 @if (showSuccessMessage()) {
-  <div class="success">Account created. You can <a routerLink="/login">sign in</a> now.</div>
+  <div class="notice notice-success" role="status">
+    <span class="fa fa-check-circle" aria-hidden="true"></span>
+    <span>Account created. You can <a routerLink="/login">sign in</a> now.</span>
+  </div>
 }
 
 @if (serverErrorMessages().length) {
-  <div class="alert">
-    @for (message of serverErrorMessages(); track $index) {
-      <div>{{ message }}</div>
-    }
+  <div class="notice notice-error" role="alert">
+    <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
+    <div>
+      @for (message of serverErrorMessages(); track $index) {
+        <div>{{ message }}</div>
+      }
+    </div>
   </div>
 }
+<p class="switch-line">Already have an account? <a routerLink="/login">Sign in</a></p>

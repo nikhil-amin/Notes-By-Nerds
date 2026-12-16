@@ -6,6 +6,7 @@ import { Note } from './note.model';
 export interface NoteInput {
   title: string;
   author: string;
+  subject: string;
   price: number | null;
 }
 

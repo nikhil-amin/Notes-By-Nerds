@@ -1,58 +1,72 @@
-<nav class="navbar navbar-expand-md navbar-light bg-light">
-  <div class="container">
-    <img src="assets/logo.png" alt="" />
-
-    <a class="navbar-brand" routerLink="/" (click)="closeMenus()">
-      <span style="display: inline-block; margin-left: 10px">Notes by Nerds</span>
+<header class="site-header">
+  <nav class="bar" aria-label="Main">
+    <a class="brand" routerLink="/" (click)="closeMenus()">
+      <img src="assets/logo.png" alt="" width="28" height="42" />
+      <span>Notes by Nerds</span>
     </a>
+
     <button
-      class="navbar-toggler"
+      class="menu-toggle"
       type="button"
-      aria-label="Toggle navigation"
+      aria-controls="site-menu"
       [attr.aria-expanded]="navbarOpen()"
       (click)="toggleNavbar()"
     >
-      <span class="navbar-toggler-icon"></span>
+      <span class="fa" [class.fa-bars]="!navbarOpen()" [class.fa-times]="navbarOpen()" aria-hidden="true"></span>
+      <span class="visually-hidden">Menu</span>
     </button>
 
-    <div class="collapse navbar-collapse" [class.show]="navbarOpen()">
-      <ul class="nav navbar-nav ms-auto" style="margin-right: 40px">
-        <li class="nav-item">
-          <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/about">ABOUT</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/contact">CONTACT</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/notes">NOTES</a>
-        </li>
+    <div id="site-menu" class="menu" [class.open]="navbarOpen()">
+      <ul class="links">
+        <li><a routerLink="/notes" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenus()">Notes</a></li>
+        <li><a routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenus()">About</a></li>
+        <li><a routerLink="/contact" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenus()">Contact</a></li>
+      </ul>
+
+      <div class="account">
         @if (loggedIn()) {
-          <li class="nav-item dropdown">
+          <a class="btn btn-primary btn-sm" routerLink="/control-panel" [queryParams]="{ tab: 'add' }" (click)="closeMenus()">
+            <span class="fa fa-plus" aria-hidden="true"></span> List notes
+          </a>
+          <div class="user-menu">
             <button
               type="button"
-              class="nav-link dropdown-toggle btn btn-link"
+              class="user-button"
               id="userMenu"
-              aria-haspopup="true"
+              aria-haspopup="menu"
+              aria-controls="userMenuList"
               [attr.aria-expanded]="menuOpen()"
               (click)="toggleMenu()"
             >
-              {{ username() || 'ACCOUNT' }}
+              <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+              <span class="user-name">{{ username() || 'Account' }}</span>
+              <span class="fa fa-angle-down" aria-hidden="true"></span>
             </button>
-            <div class="dropdown-menu dropdown-menu-end" [class.show]="menuOpen()" aria-labelledby="userMenu">
-              <a class="dropdown-item" (click)="closeMenus()" routerLink="/control-panel">CONTROL-PANEL</a>
-              <a class="dropdown-item" (click)="closeMenus()" routerLink="/userprofile">PROFILE</a>
-              <button type="button" class="dropdown-item" (click)="onLogout()">LOGOUT</button>
-            </div>
-          </li>
+            @if (menuOpen()) {
+              <ul class="user-dropdown" id="userMenuList" role="menu" aria-labelledby="userMenu">
+                <li role="none">
+                  <a role="menuitem" routerLink="/control-panel" (click)="closeMenus()">
+                    <span class="fa fa-book fa-fw" aria-hidden="true"></span> My notes
+                  </a>
+                </li>
+                <li role="none">
+                  <a role="menuitem" routerLink="/userprofile" (click)="closeMenus()">
+                    <span class="fa fa-user-o fa-fw" aria-hidden="true"></span> Profile
+                  </a>
+                </li>
+                <li role="none">
+                  <button role="menuitem" type="button" (click)="onLogout()">
+                    <span class="fa fa-sign-out fa-fw" aria-hidden="true"></span> Sign out
+                  </button>
+                </li>
+              </ul>
+            }
+          </div>
         } @else {
-          <li class="nav-item">
-            <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/login">SIGN IN</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" (click)="closeMenus()" routerLinkActive="active" routerLink="/signup">JOIN-US</a>
-          </li>
+          <a class="btn btn-quiet btn-sm" routerLink="/login" (click)="closeMenus()">Sign in</a>
+          <a class="btn btn-primary btn-sm" routerLink="/signup" (click)="closeMenus()">Sign up</a>
         }
-      </ul>
+      </div>
     </div>
-  </div>
-</nav>
+  </nav>
+</header>

@@ -1,40 +1,63 @@
-<section class="section home bg-dark" id="home">
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-8 offset-lg-2">
-        <div class="home-wrapper text-center">
-          <p class="">Welcome!</p>
-          <div class="text-tran-box text-tran-box-dark">
-            <h1 class="text-transparent">Get class notes from your seniors</h1>
-          </div>
-          <a routerLink="/notes" class="btn btn-success blink">Get Started</a>
-        </div>
-      </div>
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Get class notes from your seniors</h1>
+    <p class="lede">
+      Seniors sell, lend or donate the notes and textbooks they've finished with. You find them here and
+      email the seller to pick them up.
+    </p>
+    <div class="actions">
+      <a routerLink="/notes" class="btn btn-highlight">Browse notes <span class="fa fa-arrow-right" aria-hidden="true"></span></a>
+      <a [routerLink]="loggedIn() ? '/control-panel' : '/signup'" [queryParams]="loggedIn() ? { tab: 'add' } : null"
+        class="btn btn-on-dark">List your notes</a>
     </div>
+    @if (stats(); as s) {
+      <p class="stats tabular">
+        <strong>{{ s.notes }}</strong> {{ s.notes === 1 ? 'listing' : 'listings' }} from
+        <strong>{{ s.students }}</strong> {{ s.students === 1 ? 'student' : 'students' }} so far
+      </p>
+    } @else {
+      <p class="stats">Sign up to share your notes with juniors.</p>
+    }
   </div>
 </section>
 
-<section>
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-8 offset-lg-2">
-        <div class="facts-box text-center">
-          @if (stats(); as s) {
-            <div class="row">
-              <div class="col-6">
-                <h2>{{ s.students }}</h2>
-                <p class="text-muted">Students</p>
-              </div>
-              <div class="col-6">
-                <h2>{{ s.notes }}</h2>
-                <p class="text-muted">Notes Available</p>
-              </div>
-            </div>
-          } @else {
-            <p class="text-muted">Sign up to share your notes with juniors.</p>
-          }
-        </div>
-      </div>
+@if (recent().length) {
+  <section class="page recent" aria-labelledby="recent-title">
+    <div class="section-head">
+      <h2 id="recent-title">Recently listed</h2>
+      <a routerLink="/notes" class="see-all">See all notes <span class="fa fa-angle-right" aria-hidden="true"></span></a>
     </div>
-  </div>
+    <div class="grid">
+      @for (note of recent(); track note._id) {
+        <app-note-card [note]="note" />
+      }
+    </div>
+  </section>
+}
+
+<section class="page how" aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <ol class="steps">
+    <li>
+      <span class="step-num" aria-hidden="true">1</span>
+      <div>
+        <h3>Seniors list their notes</h3>
+        <p>Add the title, author and subject, and set a price. Set it to zero to give them away.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step-num" aria-hidden="true">2</span>
+      <div>
+        <h3>Juniors search</h3>
+        <p>Look up a book or a subject, or show only the free ones.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step-num" aria-hidden="true">3</span>
+      <div>
+        <h3>Email to arrange it</h3>
+        <p>Each listing has the seller's email, so you can agree on a time and place.</p>
+      </div>
+    </li>
+  </ol>
 </section>
