@@ -1,7 +1,10 @@
-<div class="wrapper">
-  <div id="formContent">
-    <h2 class="underlineHover"  routerLink="/login"  routerLinkActive="active"> Sign In </h2>
-    <h2 class="underlineHover"  routerLink="/signup"  routerLinkActive="active">Sign Up </h2>
+<div class="page auth">
+  <div class="panel card-auth">
+    <img class="mascot" src="assets/logo.png" alt="" width="40" height="60" />
+    <nav class="segmented switch" aria-label="Account">
+      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Sign in</a>
+      <a routerLink="/signup" routerLinkActive="active" ariaCurrentWhenActive="page">Sign up</a>
+    </nav>
     <router-outlet />
   </div>
 </div>

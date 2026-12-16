@@ -1,21 +1,28 @@
-<div>
-  <img src="assets/single_user.png" id="icon" alt="" />
-</div>
+<h1 class="title">Welcome back</h1>
 <form #signInForm="ngForm" (ngSubmit)="onSubmit(signInForm)" novalidate>
-  <input type="email" name="email" #email="ngModel" [(ngModel)]="model.email" placeholder="Email"
-    aria-label="Email" autocomplete="email" required email
-    [class.invalid-textbox]="signInForm.submitted && email.invalid" />
-  @if (signInForm.submitted && email.invalid) {
-    <div><label class="validation-message">Enter a valid email address.</label></div>
-  }
-  <input type="password" name="password" #password="ngModel" [(ngModel)]="model.password"
-    placeholder="Password" aria-label="Password" autocomplete="current-password" required
-    [class.invalid-textbox]="signInForm.submitted && password.invalid" />
-  @if (signInForm.submitted && password.invalid) {
-    <div><label class="validation-message">Enter your password.</label></div>
-  }
-  <input type="submit" value="Sign In" />
+  <div class="field">
+    <label for="si-email">Email</label>
+    <input id="si-email" type="email" name="email" #email="ngModel" [(ngModel)]="model.email" class="form-control"
+      autocomplete="email" required email [class.is-invalid]="signInForm.submitted && email.invalid" />
+    @if (signInForm.submitted && email.invalid) {
+      <p class="field-error">Enter a valid email address.</p>
+    }
+  </div>
+  <div class="field">
+    <label for="si-password">Password</label>
+    <input id="si-password" type="password" name="password" #password="ngModel" [(ngModel)]="model.password"
+      class="form-control" autocomplete="current-password" required
+      [class.is-invalid]="signInForm.submitted && password.invalid" />
+    @if (signInForm.submitted && password.invalid) {
+      <p class="field-error">Enter your password.</p>
+    }
+  </div>
+  <button class="btn btn-primary w-100" type="submit">Sign in</button>
 </form>
 @if (serverErrorMessages()) {
-  <div class="alert">{{ serverErrorMessages() }}</div>
+  <div class="notice notice-error" role="alert">
+    <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
+    <span>{{ serverErrorMessages() }}</span>
+  </div>
 }
+<p class="switch-line">New here? <a routerLink="/signup">Create an account</a></p>

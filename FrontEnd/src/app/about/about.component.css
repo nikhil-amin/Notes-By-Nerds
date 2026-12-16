@@ -1,37 +1,40 @@
-article, figure {
-    display:block;
+.about {
+  padding: 40px 44px 44px;
 }
 
-article .line{
-    /* The dividing line inside of the article is darker: */
-    background-color:#15242a;
-    border-bottom-color:#204656;
-    margin:1.3em 0;
+.mascot {
+  float: right;
+  width: 72px;
+  height: auto;
+  margin: 0 0 16px 24px;
 }
 
-article{
-    background-color:#ffffff;
-    color: #000000;
-    margin:2em 0;
-    padding:50px 20px 100px 40px;
-    border-top-right-radius: 30px;
-    border-bottom-left-radius: 30px;
-    font-weight: 400;
-    font-size: 20px;
-    opacity: 0.8;
+.about p {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 62ch;
+  margin-bottom: 18px;
 }
 
-
-figure{
-    float:right;
-    height:400px;
-    margin-left:15px;
-    overflow:hidden;
-    width:300px;
+.about h2 {
+  clear: both;
+  font-size: 1.25rem;
+  margin: 32px 0 14px;
 }
 
-figure img{
-    height: 100%;
-    display: block;
-    margin: 0 auto;
+@media (max-width: 575.98px) {
+  .about {
+    padding: 24px 20px 28px;
+  }
+  .mascot {
+    width: 52px;
+  }
+  .about p {
+    font-size: 1.0625rem;
+  }
+}
+
+.about .page-title {
+  margin-bottom: 16px;
 }

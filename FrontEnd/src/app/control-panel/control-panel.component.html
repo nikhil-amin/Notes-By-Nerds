@@ -1,109 +1,143 @@
-<div class="container emp-cpanel">
-  <div class="row">
-    <div class="col-md-8 mx-auto">
-      <div class="cpanel-head">
-        <ul class="nav nav-tabs" role="tablist">
-          <li class="nav-item">
-            <button type="button" class="nav-link" role="tab" [class.active]="activeTab() === 'addnotes'"
-              [attr.aria-selected]="activeTab() === 'addnotes'" (click)="switchTab('addnotes')">
-              {{ editingId ? 'Edit Notes' : 'Add Notes' }}
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="nav-link" role="tab" [class.active]="activeTab() === 'yournotes'"
-              [attr.aria-selected]="activeTab() === 'yournotes'" (click)="switchTab('yournotes')">
-              Your Notes
-            </button>
-          </li>
-        </ul>
-      </div>
+<div class="page page-narrow">
+  <header class="page-head head">
+    <div>
+      <h1 class="page-title">My notes</h1>
+      <p class="page-lede">The notes you've listed. Juniors see them on the Notes page and email you about them.</p>
     </div>
+  </header>
+
+  <div class="segmented tabs" role="tablist" aria-label="My notes">
+    <button type="button" role="tab" id="tab-yournotes" aria-controls="panel-yournotes"
+      [class.active]="activeTab() === 'yournotes'" [attr.aria-selected]="activeTab() === 'yournotes'"
+      (click)="switchTab('yournotes')">
+      Your notes <span class="count">{{ notes().length }}</span>
+    </button>
+    <button type="button" role="tab" id="tab-addnotes" aria-controls="panel-addnotes"
+      [class.active]="activeTab() === 'addnotes'" [attr.aria-selected]="activeTab() === 'addnotes'"
+      (click)="switchTab('addnotes')">
+      <span class="fa" [class.fa-plus]="!editingId" [class.fa-pencil]="editingId" aria-hidden="true"></span>
+      {{ editingId ? 'Edit notes' : 'Add notes' }}
+    </button>
   </div>
-  <div class="row">
-    <div class="col-md-8 mx-auto">
-      <div class="tab-content cpanel-tab">
-        @if (activeTab() === 'addnotes') {
-          <div class="tab-pane show active" role="tabpanel">
-            <div class="wrapper">
-              <div id="formContent">
-                <form #noteForm="ngForm" (ngSubmit)="onSubmit(noteForm)" novalidate>
-                  <input type="text" name="title" [(ngModel)]="model.title" placeholder="Enter Book Title"
-                    aria-label="Book title" required maxlength="200" />
-                  <input type="text" name="author" [(ngModel)]="model.author" placeholder="Enter Book Author"
-                    aria-label="Book author" required maxlength="200" />
-                  <input type="number" name="price" [(ngModel)]="model.price" min="0" max="100000"
-                    placeholder="Enter Book Price (in &#8377;, 0 to donate)" aria-label="Price in rupees" />
-                  <hr />
-                  @if (userDetails(); as user) {
-                    <p class="text-muted">Buyers will contact {{ user.fullName }} at {{ user.email }}.</p>
-                  }
-                  <input type="submit" [value]="editingId ? 'Save' : 'Submit'" [disabled]="noteForm.invalid" />
-                  <input type="button" (click)="resetForm(noteForm)" [value]="editingId ? 'Cancel' : 'Reset'" />
-                </form>
-                @if (errorMessages().length) {
-                  <div class="alert alert-danger">
-                    @for (message of errorMessages(); track $index) {
-                      <div>{{ message }}</div>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
+
+  @if (activeTab() === 'addnotes') {
+    <section class="panel" role="tabpanel" id="panel-addnotes" aria-labelledby="tab-addnotes">
+      <form #noteForm="ngForm" (ngSubmit)="onSubmit(noteForm)" novalidate>
+        <div class="field">
+          <label for="note-title">Title</label>
+          <input id="note-title" type="text" name="title" #title="ngModel" [(ngModel)]="model.title" class="form-control"
+            placeholder="For example, Database System Concepts" required maxlength="200"
+            [class.is-invalid]="noteForm.submitted && title.invalid" />
+          @if (noteForm.submitted && title.invalid) {
+            <p class="field-error">Enter the title of the book or notes.</p>
+          }
+        </div>
+        <div class="field">
+          <label for="note-author">Author</label>
+          <input id="note-author" type="text" name="author" #author="ngModel" [(ngModel)]="model.author" class="form-control"
+            placeholder="For example, Silberschatz" required maxlength="200"
+            [class.is-invalid]="noteForm.submitted && author.invalid" />
+          <p class="hint">For your own handwritten notes, put your name.</p>
+          @if (noteForm.submitted && author.invalid) {
+            <p class="field-error">Enter the author.</p>
+          }
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-7 field">
+            <label for="note-subject">Subject <span class="optional">(optional)</span></label>
+            <input id="note-subject" type="text" name="subject" [(ngModel)]="model.subject" class="form-control"
+              list="subject-suggestions" placeholder="For example, DBMS" maxlength="60" />
+            <datalist id="subject-suggestions">
+              @for (name of subjectSuggestions(); track name) {
+                <option [value]="name"></option>
+              }
+            </datalist>
           </div>
-        } @else {
-          <div class="tab-pane show active" role="tabpanel">
-            <div class="wrapper">
-              <div id="formContent">
-                <div style="overflow-x: auto">
-                  <table class="table table-striped">
-                    <thead>
-                      <tr>
-                        <th>Title</th>
-                        <th>Author</th>
-                        <th>Price</th>
-                        <th></th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (note of notes(); track note._id) {
-                        <tr>
-                          <td>{{ note.title }}</td>
-                          <td>{{ note.author }}</td>
-                          <td>{{ note.price ? '₹ ' + note.price + '/-' : 'Free' }}</td>
-                          <td>
-                            <button type="button" class="btn btn-warning btn-sm" (click)="onEdit(note)"
-                              [attr.aria-label]="'Edit ' + note.title">
-                              <span class="fa fa-pencil"></span>
-                            </button>
-                          </td>
-                          <td>
-                            <button type="button" class="btn btn-danger btn-sm" (click)="onDelete(note)"
-                              [attr.aria-label]="'Delete ' + note.title">
-                              <span class="fa fa-trash"></span>
-                            </button>
-                          </td>
-                        </tr>
-                      } @empty {
-                        <tr>
-                          <td colspan="5">
-                            You haven't listed any notes yet.
-                            <button type="button" class="btn btn-link p-0 align-baseline" (click)="switchTab('addnotes')">Add your first one</button>.
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+          <div class="col-sm-5 field">
+            <label for="note-price">Price</label>
+            <div class="price-input">
+              <span aria-hidden="true">&#8377;</span>
+              <input id="note-price" type="number" name="price" [(ngModel)]="model.price" min="0" max="100000"
+                class="form-control" inputmode="numeric" aria-describedby="price-hint" />
             </div>
+            <p class="hint" id="price-hint">Leave empty or 0 to give them away.</p>
           </div>
+        </div>
+
+        @if (userDetails(); as user) {
+          <p class="contact-line">
+            <span class="fa fa-envelope-o" aria-hidden="true"></span>
+            <span>Buyers will email {{ user.fullName }} at <strong>{{ user.email }}</strong>.</span>
+          </p>
         }
-      </div>
-    </div>
-  </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{{ editingId ? 'Save changes' : 'List notes' }}</button>
+          <button class="btn btn-quiet" type="button" (click)="resetForm(noteForm)">{{ editingId ? 'Cancel' : 'Clear' }}</button>
+        </div>
+      </form>
+      @if (errorMessages().length) {
+        <div class="notice notice-error" role="alert">
+          <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
+          <div>
+            @for (message of errorMessages(); track $index) {
+              <div>{{ message }}</div>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  } @else {
+    <section role="tabpanel" id="panel-yournotes" aria-labelledby="tab-yournotes">
+      @if (notes().length) {
+        <ul class="list panel">
+          @for (note of notes(); track note._id) {
+            <li class="item">
+              <div class="item-main">
+                <span class="item-title">{{ note.title }}</span>
+                <span class="item-meta">
+                  {{ note.author }}
+                  @if (note.subject) {
+                    <span aria-hidden="true">·</span> {{ note.subject }}
+                  }
+                </span>
+              </div>
+              @if (note.price) {
+                <span class="price tabular">&#8377;{{ note.price }}</span>
+              } @else {
+                <span class="price free">Free</span>
+              }
+              <div class="item-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="onEdit(note)"
+                  [attr.aria-label]="'Edit ' + note.title">
+                  <span class="fa fa-pencil" aria-hidden="true"></span> Edit
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="onDelete(note)"
+                  [attr.aria-label]="'Delete ' + note.title">
+                  <span class="fa fa-trash-o" aria-hidden="true"></span> Delete
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="panel empty">
+          <span class="fa fa-book" aria-hidden="true"></span>
+          <h2>You haven't listed any notes yet</h2>
+          <p>Add a title, author and price. It takes under a minute.</p>
+          <button type="button" class="btn btn-primary" (click)="switchTab('addnotes')">Add your first one</button>
+        </div>
+      }
+      @if (errorMessages().length && activeTab() === 'yournotes') {
+        <div class="notice notice-error" role="alert">
+          <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
+          <span>{{ errorMessages()[0] }}</span>
+        </div>
+      }
+    </section>
+  }
 </div>
 
 @if (notification()) {
-  <div id="notification" role="status">{{ notification() }}</div>
+  <div class="toast-note" role="status"><span class="fa fa-check" aria-hidden="true"></span> {{ notification() }}</div>
 }

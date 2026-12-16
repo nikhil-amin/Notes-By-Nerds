@@ -16,6 +16,7 @@
     "@angular/forms": "^22.3.3",
     "@angular/platform-browser": "^22.3.3",
     "@angular/router": "^22.3.3",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "bootstrap": "^5.3.9",
     "font-awesome": "^4.7.0",
     "rxjs": "~7.8.0",

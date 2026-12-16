@@ -1,95 +1,177 @@
-.heading{
-    text-transform:uppercase;
-    font-family: 'Cabin Condensed', sans-serif;
-    font-weight:bold;
-    font-size:600pt;
-    text-align:center;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.4);
-    padding: 20px;
-    vertical-align: center;
-    position:relative;
-    left:0;
-    right:0;
-    top:10px;
-    bottom:0;
-    display:block;
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
 }
 
-.notes-container {
-    display: flex;
-    flex-wrap: wrap;
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
-.notes-card {
-    flex: 0 1 500px;
-    box-sizing: border-box;
-    margin: 1em 0.5em;
-    background: #fff;
-    box-shadow: 0 1px 5px rgba(104, 104, 104, 0.5);
-}
-
-.notes-card:hover {
-    box-shadow: 0 14px 28px rgb(0, 0, 0),0 10px 10px rgba(0,0,0,.22);
-    cursor: pointer;
-}
-
-.notes-image {
-    object-fit: cover;
-    width: 100%;
-    height: 160px;
-    border-radius: 2px 2px 0 0;
-}
-
-.notes-desc {
-    padding: 0.5em 1em;
-    color: #3c4043;
-}
-
-.notes-title{
-    font-size: 1.6em;
-    font-weight: 600;
-    line-height: 1em;
-    color: #39ace7;
-}
-
-.notes-title:hover {
-    color: #3c4043;
-}
-
-.notes-author {
-    color: #003366;
-    font-weight: bold;
-}
-
-.notes-price {
-    font-weight: bold;
-}
-
-.notes-uploaderEmail {
-    color: #0000EE;
-    font-weight: bold;
-    text-decoration: underline;
-}
-
-@media screen and (min-width: 40em) {
-    .notes-card {
-        max-width: calc(50% - 1em);
-    }
-}
-
-@media screen and (min-width: 60em) {
-    .notes-card {
-        max-width: calc(25% - 1em);
-    }
-}
 .search {
-    max-width: 480px;
-    margin: 0 auto 20px auto;
+  position: relative;
+  max-width: 520px;
+  margin: 0;
+}
+
+.search .fa {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.search .form-control {
+  padding-left: 44px;
+  min-height: 50px;
+  border-radius: 999px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--brand);
+  color: var(--ink);
+}
+
+.chip.on {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.chip-gap {
+  flex: 0 0 1px;
+  margin: 6px 4px;
+  background: var(--line);
+}
+
+.result-count {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  margin: 0 0 6px;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.clear {
+  font-size: 0.9375rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 22px 20px;
 }
 
 .empty {
-    text-align: center;
-    color: #fff;
-    font-size: 1.2rem;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.empty .fa {
+  font-size: 2rem;
+  color: var(--brand);
+  margin-bottom: 12px;
+}
+
+.empty h2 {
+  font-size: 1.25rem;
+  margin-bottom: 6px;
+}
+
+.empty p {
+  color: var(--ink-2);
+  margin: 0 auto 18px;
+  max-width: 44ch;
+}
+
+.skeleton {
+  margin-top: 26px;
+  height: 210px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton span {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--surface-2), #f1f5f2, var(--surface-2));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skeleton span:first-child {
+  height: 20px;
+  width: 80%;
+}
+
+.skeleton span:nth-child(2) {
+  width: 50%;
+}
+
+.skeleton span:last-child {
+  margin-top: auto;
+  height: 40px;
+  border-radius: 999px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .head .btn {
+    width: 100%;
+  }
+  .search {
+    max-width: none;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 2px 16px 6px;
+    scrollbar-width: none;
+  }
+  .chip {
+    flex: none;
+  }
 }

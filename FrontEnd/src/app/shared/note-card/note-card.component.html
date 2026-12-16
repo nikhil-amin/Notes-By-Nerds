@@ -1,0 +1,32 @@
+<article class="notes-card" [attr.data-tone]="tone()">
+  <span class="tab">{{ subject() }}</span>
+  <div class="body">
+    <h3 class="notes-title">{{ note().title }}</h3>
+    <p class="by">by <span class="notes-author">{{ note().author }}</span></p>
+
+    <div class="meta">
+      @if (note().price) {
+        <span class="notes-price price">&#8377;{{ note().price }}</span>
+      } @else {
+        <span class="notes-price price free">Free</span>
+      }
+      @if (note().uploaderName) {
+        <span class="seller">
+          {{ note().uploaderName }}
+          @if (note().uploadedOn) {
+            <span aria-hidden="true">·</span> {{ note().uploadedOn | date: 'd MMM' }}
+          }
+        </span>
+      }
+    </div>
+
+    @if (note().uploaderEmail) {
+      <a class="btn btn-outline-primary contact notes-uploaderEmail" [href]="mailto()"
+        [attr.aria-label]="'Email ' + (note().uploaderName || 'the seller') + ' about ' + note().title"
+        [title]="note().uploaderEmail">
+        <span class="fa fa-envelope-o" aria-hidden="true"></span>
+        Email {{ sellerFirstName() }}
+      </a>
+    }
+  </div>
+</article>

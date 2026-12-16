@@ -1,5 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { NoteInput, NoteService } from '../shared/note.service';
 import { Note } from '../shared/note.model';
@@ -7,6 +8,17 @@ import { UserService } from '../shared/user.service';
 import { UserProfile } from '../shared/user.model';
 
 type Tab = 'addnotes' | 'yournotes';
+
+const COMMON_SUBJECTS = [
+  'Algorithms',
+  'Computer Networks',
+  'Data Structures',
+  'DBMS',
+  'Maths',
+  'Operating Systems',
+  'Physics',
+  'Chemistry',
+];
 
 @Component({
   selector: 'app-control-panel',
@@ -17,6 +29,7 @@ type Tab = 'addnotes' | 'yournotes';
 export class ControlPanelComponent implements OnInit {
   private readonly noteService = inject(NoteService);
   private readonly userService = inject(UserService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly activeTab = signal<Tab>('yournotes');
   protected readonly notes = signal<Note[]>([]);
@@ -24,11 +37,21 @@ export class ControlPanelComponent implements OnInit {
   protected readonly notification = signal('');
   protected readonly errorMessages = signal<string[]>([]);
 
+  /** Common subjects, plus the ones this user has used before. */
+  protected readonly subjectSuggestions = computed(() => {
+    const own = this.notes().map((note) => note.subject?.trim() ?? '').filter(Boolean);
+    return [...new Set([...own, ...COMMON_SUBJECTS])];
+  });
+
   /** The note being edited, or null when adding a new one. */
   protected editingId: string | null = null;
   protected model: NoteInput = this.emptyNote();
 
   ngOnInit() {
+    // The "List notes" buttons link here with ?tab=add.
+    this.route.queryParamMap.subscribe((params) => {
+      if (params.get('tab') === 'add') this.activeTab.set('addnotes');
+    });
     this.refreshNoteList();
     this.userService.getUserProfile().subscribe({
       next: (res) => this.userDetails.set(res.user),
@@ -36,7 +59,7 @@ export class ControlPanelComponent implements OnInit {
   }
 
   private emptyNote(): NoteInput {
-    return { title: '', author: '', price: null };
+    return { title: '', author: '', subject: '', price: null };
   }
 
   private notify(message: string) {
@@ -89,7 +112,7 @@ export class ControlPanelComponent implements OnInit {
 
   onEdit(note: Note) {
     this.editingId = note._id;
-    this.model = { title: note.title, author: note.author, price: note.price };
+    this.model = { title: note.title, author: note.author, subject: note.subject ?? '', price: note.price };
     this.errorMessages.set([]);
     this.activeTab.set('addnotes');
   }

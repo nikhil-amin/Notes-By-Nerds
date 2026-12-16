@@ -1,191 +1,111 @@
-.fa {
-    font-size: 20px;
-    padding: 10px;
-    width: 40px;
-    height: 40px;
-    text-align: center;
+.profile {
+  padding: 32px;
 }
 
-.fa:hover {
-    opacity: 0.7;
+.who {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
 }
 
-.fa-facebook {
-    background: #3B5998;
-    color: white;
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-size: 1.625rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
 }
 
-.fa-twitter {
-    background: #55ACEE;
-    color: white;
+.page-title {
+  margin: 0;
 }
 
-.fa-google {
-    background: #dd4b39;
-    color: white;
+.city {
+  margin: 2px 0 0;
+  color: var(--ink-2);
 }
 
-.fa-instagram {
-    background: #fb3958;
-    color: white;
+.city .fa {
+  color: var(--brand);
+  margin-right: 4px;
 }
 
-.fa-github {
-    background: #a9a9a9;
-    color: white;
+.my-notes {
+  margin-left: auto;
 }
 
-.emp-profile {
-    padding: 3%;
-    margin-top: 20px;
-    margin-bottom: 3%;
-    border-radius: 0.5rem;
-    background: #fff;
+.tabs {
+  margin-bottom: 20px;
 }
 
-.profile-img {
-    text-align: center;
+.details {
+  margin: 0;
+  border-top: 1px solid var(--line);
 }
 
-.profile-img img {
-    width: 70%;
-    height: 100%;
+.details > div {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.profile-img .file {
-    position: relative;
-    overflow: hidden;
-    margin-top: -20%;
-    width: 70%;
-    border: none;
-    border-radius: 0;
-    font-size: 15px;
-    background: #212529b8;
+.details dt {
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
-.profile-img .file :hover {
-    cursor: pointer;
+.details dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.profile-img .file input {
-    position: absolute;
-    opacity: 0;
-    right: 0;
-    top: 0;
+.about p {
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  max-width: 62ch;
 }
 
-.profile-head h5 {
-    color: #333;
+.about ol {
+  padding-left: 1.4em;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.profile-head h6 {
-    color: #0062cc;
+.about li {
+  padding: 2px 0;
 }
 
-.profile-edit-btn {
-    display: inline-block;
-    text-align: center;
-    text-decoration: none;
-    background: #f8f9fa;
-    border: none;
-    border-radius: 1.5rem;
-    width: 70%;
-    padding: 2%;
-    font-weight: 600;
-    color: #6c757d;
-    cursor: pointer;
+.loading .avatar {
+  background: var(--surface-2);
 }
 
-.proile-rating {
-    font-size: 12px;
-    color: #818182;
-    margin-top: 5%;
-}
-
-.proile-rating span {
-    color: #495057;
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.profile-head .nav-tabs {
-    margin-bottom: 5%;
-}
-
-.profile-head .nav-tabs .nav-link {
-    font-weight: 600;
-    border: none;
-}
-
-.profile-head .nav-tabs .nav-link.active {
-    border: none;
-    border-bottom: 2px solid #0062cc;
-}
-
-.profile-work {
-    padding: 14%;
-    margin-top: -15%;
-}
-
-.profile-work a {
-    text-decoration: none;
-    margin: 0px 2px 0px 2px;
-}
-
-.profile-work p {
-    margin-top: 10%;
-}
-
-.profile-work ul {
-    list-style: none;
-}
-
-.profile-tab label {
-    font-weight: 600;
-}
-
-.profile-tab p {
-    font-weight: 600;
-    color: #0062cc;
-}
-
-p.user-paragraph {
-    padding: 20px;
-}
-
-#notification {
-    visibility: visible; /* Hidden by default. Visible on click */
-    min-width: 250px; /* Set a default minimum width */
-    margin-left: -125px; /* Divide value of min-width by 2 */
-    background-color: #333; /* Black background color */
-    color: #fff; /* White text color */
-    text-align: center; /* Centered text */
-    border-radius: 2px; /* Rounded borders */
-    padding: 16px; /* Padding */
-    position: fixed; /* Sit on top of the screen */
-    z-index: 1; /* Add a z-index if needed */
-    left: 50%; /* Center the snackbar */
-    bottom: 30px; /* 30px from the bottom */
-    -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
-    animation: fadein 0.5s, fadeout 0.5s 2.5s;
-}
-
-@-webkit-keyframes fadein {
-    from {bottom: 0; opacity: 0;} 
-    to {bottom: 30px; opacity: 1;}
-}
-
-@keyframes fadein {
-    from {bottom: 0; opacity: 0;}
-    to {bottom: 30px; opacity: 1;}
-}
-
-@-webkit-keyframes fadeout {
-    from {bottom: 30px; opacity: 1;} 
-    to {bottom: 0; opacity: 0;}
-}
-
-@keyframes fadeout {
-    from {bottom: 30px; opacity: 1;}
-    to {bottom: 0; opacity: 0;}
+@media (max-width: 575.98px) {
+  .profile {
+    padding: 22px 18px;
+  }
+  .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.25rem;
+  }
+  .my-notes {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .details > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }

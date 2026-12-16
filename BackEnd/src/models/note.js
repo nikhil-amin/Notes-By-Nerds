@@ -13,6 +13,13 @@ const noteSchema = new mongoose.Schema({
         required: [true, 'Book Author can\'t be empty'],
         maxlength: [200, 'Book Author is too long'],
     },
+    // Optional course or subject, shown as a tag on the listing (for example "DBMS").
+    subject: {
+        type: String,
+        trim: true,
+        maxlength: [60, 'Subject is too long'],
+        default: '',
+    },
     // Price in rupees. 0 means the notes are free to donate.
     price: {
         type: Number,

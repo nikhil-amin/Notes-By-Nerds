@@ -127,6 +127,23 @@ test('notes reject a negative price', async () => {
     assert.deepEqual(res.body, ['Price can\'t be negative']);
 });
 
+test('notes keep an optional subject and ignore a non-text one', async () => {
+    const token = await signUp('s@example.com');
+    const withSubject = await request(app)
+        .post('/api/notes')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'DBMS notes', author: 'Navathe', price: 100, subject: '  DBMS ' })
+        .expect(201);
+    assert.equal(withSubject.body.subject, 'DBMS');
+
+    const withoutSubject = await request(app)
+        .post('/api/notes')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'OS notes', author: 'Galvin', subject: { $gt: '' } })
+        .expect(201);
+    assert.equal(withoutSubject.body.subject, '');
+});
+
 test('feedback is validated and saved', async () => {
     await request(app).post('/api/feedbacks').send({ name: 'A' }).expect(422);
     await request(app)

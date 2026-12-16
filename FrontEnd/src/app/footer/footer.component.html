@@ -1,5 +1,14 @@
-<footer class="footer">
-  <div class="container text-center">
-      <span class="text-muted">&copy; 2018–{{ year }} Notes by Nerds</span>
+<footer class="site-footer">
+  <div class="inner">
+    <a class="brand" routerLink="/">
+      <img src="assets/logo.png" alt="" width="18" height="27" />
+      Notes by Nerds
+    </a>
+    <nav class="links" aria-label="Footer">
+      <a routerLink="/notes">Notes</a>
+      <a routerLink="/about">About</a>
+      <a routerLink="/contact">Contact</a>
+    </nav>
+    <span class="copy">&copy; 2018–{{ year }} Notes by Nerds</span>
   </div>
 </footer>

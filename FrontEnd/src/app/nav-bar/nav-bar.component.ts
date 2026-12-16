@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { UserService } from '../shared/user.service';
@@ -12,9 +12,19 @@ import { UserService } from '../shared/user.service';
 export class NavBarComponent {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
 
   protected readonly loggedIn = this.userService.loggedIn;
-  protected readonly username = signal('');
+  protected readonly fullName = signal('');
+  protected readonly username = computed(() => this.fullName().split(' ')[0]);
+  protected readonly initials = computed(() =>
+    this.fullName()
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join(''),
+  );
   protected readonly navbarOpen = signal(false);
   protected readonly menuOpen = signal(false);
 
@@ -23,22 +33,32 @@ export class NavBarComponent {
     effect(() => {
       if (this.loggedIn()) {
         this.userService.getUserProfile().subscribe({
-          next: (res) => this.username.set(res.user.fullName.toUpperCase()),
-          error: () => this.username.set(''),
+          next: (res) => this.fullName.set(res.user.fullName),
+          error: () => this.fullName.set(''),
         });
       } else {
-        this.username.set('');
+        this.fullName.set('');
       }
     });
   }
 
-  toggleNavbar() {
-    this.navbarOpen.update((open) => !open);
-  }
-
+  @HostListener('document:keydown.escape')
   closeMenus() {
     this.navbarOpen.set(false);
     this.menuOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.menuOpen() && !this.host.nativeElement.contains(event.target as Node)) {
+      this.closeMenus();
+    }
+  }
+
+  toggleNavbar() {
+    this.navbarOpen.update((open) => !open);
+    // On a phone the account links sit inside the open menu.
+    this.menuOpen.set(this.navbarOpen());
   }
 
   toggleMenu() {
