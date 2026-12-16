@@ -13,6 +13,7 @@ function noteRoutes(config) {
     const editable = (body) => ({
         title: body.title,
         author: body.author,
+        subject: typeof body.subject === 'string' ? body.subject : '',
         price: body.price === '' || body.price == null ? 0 : body.price,
     });
 
