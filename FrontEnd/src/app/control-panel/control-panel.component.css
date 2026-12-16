@@ -80,6 +80,7 @@
   padding: 0 10px;
   border-radius: 6px;
   background: var(--highlight);
+  color: var(--on-highlight);
   font-weight: 750;
 }
 
@@ -101,7 +102,7 @@
 
 .empty .fa {
   font-size: 2rem;
-  color: var(--brand);
+  color: var(--brand-ink);
   margin-bottom: 12px;
 }
 

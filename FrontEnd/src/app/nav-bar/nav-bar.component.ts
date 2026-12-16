@@ -1,6 +1,7 @@
 import { Component, computed, effect, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
+import { ThemeService } from '../shared/theme.service';
 import { UserService } from '../shared/user.service';
 
 @Component({
@@ -13,6 +14,8 @@ export class NavBarComponent {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
+  protected readonly theme = inject(ThemeService);
+  protected readonly isDark = computed(() => this.theme.theme() === 'dark');
 
   protected readonly loggedIn = this.userService.loggedIn;
   protected readonly fullName = signal('');

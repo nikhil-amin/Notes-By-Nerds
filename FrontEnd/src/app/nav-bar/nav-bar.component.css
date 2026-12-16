@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 1030;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--header-bg);
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -107,7 +107,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -169,6 +169,28 @@
   color: var(--ink-3);
 }
 
+.theme-toggle {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
 .menu-toggle {
   display: none;
   margin-left: auto;
@@ -192,6 +214,24 @@
   .menu-toggle {
     display: inline-grid;
     place-items: center;
+    order: 2;
+    margin-left: 8px;
+  }
+
+  /* Keeps the top row 64px tall when the menu opens, so its buttons don't jump to the edge. */
+  .brand {
+    min-height: 64px;
+  }
+
+  /* On a phone the switch sits beside the menu button, so it is one tap away. */
+  .theme-toggle {
+    order: 1;
+    margin-left: auto;
+    border-radius: 12px;
+  }
+
+  .menu {
+    order: 3;
   }
 
   .menu {

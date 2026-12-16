@@ -17,7 +17,7 @@
   height: 72px;
   border-radius: 50%;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 1.625rem;
   font-weight: 750;
   letter-spacing: 0.02em;
@@ -33,7 +33,7 @@
 }
 
 .city .fa {
-  color: var(--brand);
+  color: var(--brand-ink);
   margin-right: 4px;
 }
 

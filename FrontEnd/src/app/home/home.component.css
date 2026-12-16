@@ -42,15 +42,15 @@
 }
 
 .btn-highlight {
-  --bs-btn-color: var(--ink);
+  --bs-btn-color: var(--on-highlight);
   --bs-btn-bg: var(--highlight);
   --bs-btn-border-color: var(--highlight);
-  --bs-btn-hover-color: var(--ink);
-  --bs-btn-hover-bg: #ffd92a;
-  --bs-btn-hover-border-color: #ffd92a;
-  --bs-btn-active-color: var(--ink);
-  --bs-btn-active-bg: #ffd92a;
-  --bs-btn-active-border-color: #ffd92a;
+  --bs-btn-hover-color: var(--on-highlight);
+  --bs-btn-hover-bg: var(--highlight-hover);
+  --bs-btn-hover-border-color: var(--highlight-hover);
+  --bs-btn-active-color: var(--on-highlight);
+  --bs-btn-active-bg: var(--highlight-hover);
+  --bs-btn-active-border-color: var(--highlight-hover);
 }
 
 .btn-highlight .fa {

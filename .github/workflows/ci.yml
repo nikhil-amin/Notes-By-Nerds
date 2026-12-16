@@ -14,7 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     services:
       mongo:
-        image: mongo:8
+        # Docker Hub's official mongo image from AWS's public mirror: same image, and the
+        # Docker Hub pull limit on shared runners can't fail the job.
+        image: public.ecr.aws/docker/library/mongo:8
         ports:
           - 27017:27017
     defaults:

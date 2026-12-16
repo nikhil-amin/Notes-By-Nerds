@@ -57,14 +57,14 @@
 }
 
 .chip:hover {
-  border-color: var(--brand);
+  border-color: var(--brand-ink);
   color: var(--ink);
 }
 
 .chip.on {
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .chip-gap {
@@ -100,7 +100,7 @@
 
 .empty .fa {
   font-size: 2rem;
-  color: var(--brand);
+  color: var(--brand-ink);
   margin-bottom: 12px;
 }
 
@@ -131,7 +131,7 @@
   display: block;
   height: 14px;
   border-radius: 7px;
-  background: linear-gradient(90deg, var(--surface-2), #f1f5f2, var(--surface-2));
+  background: linear-gradient(90deg, var(--surface-2), var(--skeleton-shine), var(--surface-2));
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }

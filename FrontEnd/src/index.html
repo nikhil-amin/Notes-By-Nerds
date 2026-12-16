@@ -9,6 +9,19 @@
   <meta name="description" content="Buy, borrow or get old class notes and textbooks from your seniors.">
   <meta name="theme-color" content="#1d6b3f">
   <link rel="icon" type="image/png" href="assets/logo.png">
+  <script>
+    // Pick light or dark before the page paints, so it never flashes the wrong colours.
+    // ThemeService (src/app/shared/theme.service.ts) takes over once Angular starts.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('nbn-theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('data-bs-theme', theme);
+    })();
+  </script>
 
 </head>
 <body>

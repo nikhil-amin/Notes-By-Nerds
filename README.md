@@ -15,6 +15,23 @@ Originally built in 2018 as a college mini project, refreshed in 2026 to current
 * Edit or delete only the notes you listed, from the control panel.
 * Buyers contact the senior directly by email.
 * Send feedback through the contact page.
+* Switch between light and dark themes from the header. It follows your device setting until you pick one, then remembers your pick.
+
+## Screenshots
+The screenshots show demo listings from made-up students.
+
+| Light | Dark |
+| --- | --- |
+| ![Home page, light theme](docs/screenshots/light-desktop-home.webp) | ![Home page, dark theme](docs/screenshots/dark-desktop-home.webp) |
+| ![Notes page with subject filters, light theme](docs/screenshots/light-desktop-notes.webp) | ![Notes page with subject filters, dark theme](docs/screenshots/dark-desktop-notes.webp) |
+| ![My notes in the control panel, light theme](docs/screenshots/light-desktop-my-notes.webp) | ![My notes in the control panel, dark theme](docs/screenshots/dark-desktop-my-notes.webp) |
+
+On a phone:
+
+| Notes | Menu | Add notes |
+| --- | --- | --- |
+| <img src="docs/screenshots/light-phone-notes.webp" alt="Notes page on a phone, light theme" width="260"> | <img src="docs/screenshots/light-phone-menu.webp" alt="Open menu on a phone, light theme" width="260"> | <img src="docs/screenshots/light-phone-add-note.webp" alt="Add notes form on a phone, light theme" width="260"> |
+| <img src="docs/screenshots/dark-phone-notes.webp" alt="Notes page on a phone, dark theme" width="260"> | <img src="docs/screenshots/dark-phone-menu.webp" alt="Open menu on a phone, dark theme" width="260"> | <img src="docs/screenshots/dark-phone-add-note.webp" alt="Add notes form on a phone, dark theme" width="260"> |
 
 ## Run with Docker (easiest)
 You need [Docker](https://docs.docker.com/get-docker/).
