@@ -1,44 +1,68 @@
 # Notes-By-Nerds
-Mini project on providing online platform to sell, lend or donate old class notes &amp; textbooks using MEAN stack technology.
+An online platform where students sell, lend or donate their old class notes and textbooks to juniors, built with the MEAN stack.
 
-This project uses the [MEAN stack](https://en.wikipedia.org/wiki/MEAN_(software_bundle)):
-* [**M**ongoose.js](http://www.mongoosejs.com) ([MongoDB](https://www.mongodb.com)): database
-* [**E**xpress.js](http://expressjs.com): backend framework
-* [**A**ngular 2+](https://angular.io): frontend framework
+This project uses the [MEAN stack](https://en.wikipedia.org/wiki/MEAN_(solution_stack)):
+* [**M**ongoDB](https://www.mongodb.com) with [Mongoose](https://mongoosejs.com): database
+* [**E**xpress](https://expressjs.com): backend framework
+* [**A**ngular](https://angular.dev): frontend framework
 * [**N**ode.js](https://nodejs.org): runtime environment
 
-# Run
-Run the following command in both the sub directories ([FrontEnd](https://github.com/nikhil-amin/Notes-By-Nerds/tree/master/FrontEnd), [BackEnd](https://github.com/nikhil-amin/Notes-By-Nerds/tree/master/BackEnd))
+Originally built in 2018 as a college mini project, refreshed in 2026 to current versions (Node 22, Express 5, Mongoose 9, Angular 22, Bootstrap 5).
 
-> `npm install`
+## What it does
+* Browse the bookshelf of listed notes and search by title or author.
+* Sign up and sign in to list your own notes, with a price or free to donate.
+* Edit or delete only the notes you listed, from the control panel.
+* Buyers contact the senior directly by email.
+* Send feedback through the contact page.
 
-Next run the following command from the [FrontEnd](https://github.com/nikhil-amin/Notes-By-Nerds/tree/master/FrontEnd) folder to start the Angular application.
+## Run with Docker (easiest)
+You need [Docker](https://docs.docker.com/get-docker/).
 
-> `ng serve`
+1. Copy `.env.example` to `.env` and set `JWT_SECRET` to a long random string:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+   ```
+2. Start everything:
+   ```bash
+   docker compose up --build
+   ```
+3. Open http://localhost:8080
 
-Now run the following command from the [BackEnd](https://github.com/nikhil-amin/Notes-By-Nerds/tree/master/BackEnd) folder to start the Node app and the Backend.
+This starts MongoDB, the API and the Angular app behind nginx.
 
-> `npm start`
+## Run for development
+You need Node.js 22 or newer and a MongoDB (local, Docker or [Atlas](https://www.mongodb.com/atlas)). For a local one: `docker run -d -p 27017:27017 mongo:8`.
 
-Now open your browser and go to http://127.0.0.1:4200 
+**Backend** (http://127.0.0.1:3000)
+```bash
+cd BackEnd
+cp .env.example .env   # then set JWT_SECRET and MONGO_URL
+npm install
+npm run dev
+```
+
+**Frontend** (http://127.0.0.1:4200)
+```bash
+cd FrontEnd
+npm install
+npm start
+```
+The Angular dev server forwards `/api` calls to the backend on port 3000 (see `FrontEnd/proxy.conf.json`).
+
+## Tests
+```bash
+cd BackEnd && npm test             # API tests, needs MongoDB on 127.0.0.1:27017
+cd FrontEnd && npx ng test --watch=false
+```
+GitHub Actions runs both, plus the production build and `npm audit`, on every pull request.
 
 ## Please open an issue if
 * you have any suggestion to improve this project
 * you noticed any problem or error
 
-## .env File for Backend format
-Create a `.env` file and paste the following content in backend Folder and change the username and password as required
-```code
-PORT = 3000
-
-MONGO_ONLINE_URL = mongodb://<username>:<password>147233.mlab.com:47233/notesbynerdsdb
-
-MONGO_LOCAL_URL = mongodb://127.0.0.1:27017/notesbynerdsdb
-
-BASE_URL_FRONTEND_1 = http://localhost:4200
-
-BASE_URL_FRONTEND_2 = http://127.0.0.1:4200
-```
-
 ### Author
 * [Nikhil Amin](https://github.com/nikhil-amin)
+
+### Contributors
+* [Roshan Raj](https://github.com/roshan-raj)

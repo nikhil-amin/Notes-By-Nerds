@@ -6,10 +6,10 @@ Key points:
 
 - Project structure: There are two main folders: `BackEnd/` (Node/Express API) and `FrontEnd/` (Angular). When making changes, prefer editing only the targeted folder unless asked to coordinate both.
 - Languages and frameworks: JavaScript/Node (CommonJS) on the backend, TypeScript/Angular on the frontend.
-- Dev workflow: Backend uses `npm` and `nodemon` for development. Frontend uses Angular CLI (npm scripts in `FrontEnd/package.json`).
-- Environment variables: Sensitive values (database connection strings, JWT secrets) must not be hard-coded. If a secret is currently in code (there is a JWT secret string in `BackEnd/config/jwtHelper.js`), suggest a migration to an env var and document the change clearly.
-- Database: MongoDB via Mongoose. Use `process.env.MONGO_ONLINE_URL` as the primary connection string.
-- Tests: Minimal test scaffolding exists in Frontend; the backend doesn't have automated tests. When adding tests, prefer Jest/Mocha for backend and Jasmine/Karma for Angular frontend.
+- Dev workflow: Backend uses `npm run dev` (Node's built-in watch mode) for development. Frontend uses Angular CLI (npm scripts in `FrontEnd/package.json`).
+- Environment variables: Sensitive values (database connection strings, JWT secrets) must not be hard-coded. They are read from environment variables in `BackEnd/src/config.js`; see `BackEnd/.env.example`.
+- Database: MongoDB via Mongoose. The connection string is `MONGO_URL`.
+- Tests: The backend has API tests with `node:test` and supertest in `BackEnd/test/`. The frontend uses Vitest through `ng test`.
 
 Assistant behavior rules:
 
