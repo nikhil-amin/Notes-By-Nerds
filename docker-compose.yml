@@ -1,0 +1,29 @@
+# Runs the whole app: docker compose up --build, then open http://localhost:8080
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: ./BackEnd
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongo:27017/notesbynerdsdb
+      # Set JWT_SECRET in a .env file next to this one (see .env.example).
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      CORS_ORIGINS: http://localhost:8080
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./FrontEnd
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:

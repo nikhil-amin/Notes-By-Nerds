@@ -1,27 +1,29 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "start": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "notes-by-nerds-backend",
+  "version": "2.0.0",
+  "description": "REST API for Notes By Nerds: sell, lend or donate old class notes and textbooks.",
+  "main": "src/index.js",
+  "private": true,
+  "engines": {
+    "node": ">=22"
   },
-  "author": "",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "author": "Nikhil Amin",
   "license": "ISC",
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "body-parser": "^1.18.3",
-    "cors": "^2.8.4",
-    "dotenv": "^8.2.0",
-    "express": "^4.16.4",
-    "jsonwebtoken": "^8.3.0",
-    "lodash": "^4.17.11",
-    "mongoose": "^5.3.4",
-    "passport": "^0.4.0",
-    "passport-local": "^1.0.0"
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6"
   },
   "devDependencies": {
-    "nodemon": "^2.0.4"
+    "supertest": "^7.3.2"
   }
 }

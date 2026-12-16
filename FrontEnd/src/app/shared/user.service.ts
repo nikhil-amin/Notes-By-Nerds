@@ -1,70 +1,56 @@
-import { Injectable, Output, EventEmitter } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 
-import { User } from './user.model';
+import { User, UserProfile } from './user.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+const TOKEN_KEY = 'token';
+
+@Injectable({ providedIn: 'root' })
 export class UserService {
-  @Output() loginStatusEmitter: EventEmitter<String> = new EventEmitter()
-  loginStatus = "false";
+  private readonly http = inject(HttpClient);
 
-  selectedUser: User = {
-    fullName: '',
-    city: '',
-    email: '',
-    password: ''
-  };
+  /** True while a valid sign-in token is stored. Components read this to update the menu. */
+  readonly loggedIn = signal(this.isLoggedIn());
 
-  noAuthHeader = { headers: new HttpHeaders({ 'NoAuth': 'True' }) };
-
-  constructor(private http: HttpClient) { }
-
-  postUser(user: User){
-    return this.http.post('http://127.0.0.1:3000/api/register',user,this.noAuthHeader);
+  postUser(user: User) {
+    return this.http.post<UserProfile>('/api/register', user);
   }
 
-  login(authCredentials) {
-    return this.http.post('http://127.0.0.1:3000/api/authenticate', authCredentials,this.noAuthHeader);
+  login(authCredentials: { email: string; password: string }) {
+    return this.http.post<{ token: string }>('/api/authenticate', authCredentials);
   }
 
   getUserProfile() {
-    return this.http.get('http://127.0.0.1:3000/api/userProfile');
+    return this.http.get<{ status: boolean; user: UserProfile }>('/api/userProfile');
   }
 
   setToken(token: string) {
-    localStorage.setItem('token', token);
+    localStorage.setItem(TOKEN_KEY, token);
+    this.loggedIn.set(this.isLoggedIn());
   }
 
-  getToken() {
-    return localStorage.getItem('token');
+  getToken(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
   }
 
   deleteToken() {
-    this.loginStatus = "false"
-    this.loginStatusEmitter.emit(this.loginStatus);
-    localStorage.removeItem('token');   
+    localStorage.removeItem(TOKEN_KEY);
+    this.loggedIn.set(false);
   }
 
-  getUserPayload() {
-    var token = this.getToken();
-    if (token) {
-      var userPayload = atob(token.split('.')[1]);
-      return JSON.parse(userPayload);
-    }
-    else
+  getUserPayload(): { _id: string; exp: number } | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(base64));
+    } catch {
       return null;
+    }
   }
 
-  isLoggedIn() {
-    var userPayload = this.getUserPayload();
-    if (userPayload){
-      this.loginStatus = "true"
-      this.loginStatusEmitter.emit(this.loginStatus);
-      return userPayload.exp > Date.now() / 1000;
-    }
-    else
-      return false;
+  isLoggedIn(): boolean {
+    const payload = this.getUserPayload();
+    return !!payload && payload.exp > Date.now() / 1000;
   }
 }

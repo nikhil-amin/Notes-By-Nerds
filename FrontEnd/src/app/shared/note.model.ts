@@ -1,8 +1,10 @@
-export class Note {
-    _id : string;
-    title : string;
-    author : string;
-    price : string;
-    uploaderName : string;
-    uploaderEmail : string;
+export interface Note {
+  _id: string;
+  title: string;
+  author: string;
+  price: number | null;
+  uploaderName?: string;
+  uploaderEmail?: string;
+  uploadedOn?: string;
+  lastModified?: string;
 }

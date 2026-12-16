@@ -1,24 +1,13 @@
-import { Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { Observable } from 'rxjs';
-import { UserService } from "../shared/user.service";
-import { Router } from "@angular/router";
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthGuard implements CanActivate {
+import { UserService } from '../shared/user.service';
 
-  constructor(private userService : UserService,private router : Router){}
-
-  canActivate(
-    next: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot): boolean {
-      if (!this.userService.isLoggedIn()) {
-        this.router.navigateByUrl('/login');
-        this.userService.deleteToken();
-        return false;
-      }
+export const authGuard: CanActivateFn = () => {
+  const userService = inject(UserService);
+  if (userService.isLoggedIn()) {
     return true;
   }
-}
+  userService.deleteToken();
+  return inject(Router).parseUrl('/login');
+};

@@ -1,6 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
-@import "~bootstrap/dist/css/bootstrap.css";
-@import "~font-awesome/css/font-awesome.css";
 
 body {
     overflow-y: scroll;
@@ -11,6 +9,7 @@ body {
     align-content: stretch;
     align-items: stretch;
     height: 100vh;
+    background-image: url('/assets/homeBG.jpg');
     background-size: cover;
     background-attachment: fixed;
     /* font-family: "Roboto",'PT Sans', sans-serif; */

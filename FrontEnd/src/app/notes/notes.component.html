@@ -2,17 +2,31 @@
   <h2>* * * Bookshelf * * *</h2>
 </div>
 <div class="padding container">
+  <div class="search">
+    <input type="search" class="form-control" placeholder="Search by title or author"
+      aria-label="Search notes by title or author" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  </div>
   <div class="notes-container">
-      <div class="notes-card" *ngFor="let note of noteService.notes">
-          <div class="notes-details">
-              <img class="notes-image" src="assets/notes.jpg" alt="" />
-              <div class="notes-desc">
-                  <p class="notes-title">{{note.title}}</p>
-                  <p>by <Span class="notes-author">{{note.author}}</Span></p>
-                  <p>at <span class="notes-price">&#8377;{{note.price}}/-</span></p>
-                  <p>Contact: <span class="notes-uploaderEmail">{{note.uploaderEmail}}</span></p>
-              </div>
+    @for (note of filtered(); track note._id) {
+      <div class="notes-card">
+        <div class="notes-details">
+          <img class="notes-image" src="assets/notes.jpg" alt="" />
+          <div class="notes-desc">
+            <p class="notes-title">{{ note.title }}</p>
+            <p>by <span class="notes-author">{{ note.author }}</span></p>
+            @if (note.price) {
+              <p>at <span class="notes-price">&#8377;{{ note.price }}/-</span></p>
+            } @else {
+              <p><span class="notes-price">Free</span></p>
+            }
+            <p>Contact: <a class="notes-uploaderEmail" [href]="'mailto:' + note.uploaderEmail">{{ note.uploaderEmail }}</a></p>
           </div>
+        </div>
       </div>
+    } @empty {
+      @if (!loading()) {
+        <p class="empty">{{ search() ? 'No notes match your search.' : 'No notes listed yet. Be the first to share yours!' }}</p>
+      }
+    }
   </div>
 </div>

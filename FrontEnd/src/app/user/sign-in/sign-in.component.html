@@ -1,18 +1,21 @@
 <div>
-  <img src="assets/single_user.png" id="icon" alt="User Icon" />
+  <img src="assets/single_user.png" id="icon" alt="" />
 </div>
-<form #signInForm="ngForm" (ngSubmit)="signInForm.valid && onSubmit(signInForm)">
-    <input type="text" name="email" #email="ngModel" [(ngModel)]="model.email" placeholder="Email" [pattern]="emailRegex" required [ngClass]="{'invalid-textbox' :signInForm.submitted && !email.valid }">
-    <div *ngIf="signInForm.submitted && email.errors?.pattern">
-      <label class="validation-message">Invalid email address.</label>
-    </div>
-    <input type="password" name="password" #password="ngModel" [(ngModel)]="model.password" placeholder="Password" required minlength="4" [ngClass]="{'invalid-textbox' :signInForm.submitted && !password.valid }">
-    <div *ngIf="signInForm.submitted && password.errors?.minlength">
-      <label class="validation-message">Minimum 4 characters.</label>
-    </div>
-    <input type="submit" value="Sign In">
+<form #signInForm="ngForm" (ngSubmit)="onSubmit(signInForm)" novalidate>
+  <input type="email" name="email" #email="ngModel" [(ngModel)]="model.email" placeholder="Email"
+    aria-label="Email" autocomplete="email" required email
+    [class.invalid-textbox]="signInForm.submitted && email.invalid" />
+  @if (signInForm.submitted && email.invalid) {
+    <div><label class="validation-message">Enter a valid email address.</label></div>
+  }
+  <input type="password" name="password" #password="ngModel" [(ngModel)]="model.password"
+    placeholder="Password" aria-label="Password" autocomplete="current-password" required
+    [class.invalid-textbox]="signInForm.submitted && password.invalid" />
+  @if (signInForm.submitted && password.invalid) {
+    <div><label class="validation-message">Enter your password.</label></div>
+  }
+  <input type="submit" value="Sign In" />
 </form>
-<!-- Error message -->
-<div class="alert" *ngIf="serverErrorMessages">
-    {{serverErrorMessages}}
-</div>
+@if (serverErrorMessages()) {
+  <div class="alert">{{ serverErrorMessages() }}</div>
+}

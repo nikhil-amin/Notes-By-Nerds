@@ -83,3 +83,13 @@
         max-width: calc(25% - 1em);
     }
 }
+.search {
+    max-width: 480px;
+    margin: 0 auto 20px auto;
+}
+
+.empty {
+    text-align: center;
+    color: #fff;
+    font-size: 1.2rem;
+}

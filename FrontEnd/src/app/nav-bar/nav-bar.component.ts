@@ -1,51 +1,53 @@
-import { Router } from '@angular/router';
-import { Component, OnInit } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+
 import { UserService } from '../shared/user.service';
 
 @Component({
   selector: 'app-nav-bar',
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './nav-bar.component.html',
-  styleUrls: ['./nav-bar.component.css']
+  styleUrl: './nav-bar.component.css',
 })
-export class NavBarComponent implements OnInit {
-  userDetails;
-  username:String;
-  LoginStatus:String;
+export class NavBarComponent {
+  private readonly userService = inject(UserService);
+  private readonly router = inject(Router);
 
-  constructor(private userService: UserService, private router: Router) { 
-    this.LoginStatus = this.userService.loginStatus;
-    this.username = "USERNAME";
-  }
+  protected readonly loggedIn = this.userService.loggedIn;
+  protected readonly username = signal('');
+  protected readonly navbarOpen = signal(false);
+  protected readonly menuOpen = signal(false);
 
-  
-  ngOnInit() { 
-    this.userService.loginStatusEmitter.subscribe(status => {
-      this.LoginStatus = status;
-      this.getUserDetails();
-    });
-    this.getUserDetails(); // to load the details for the first time - when page gets refreshed
-  }
-
-  getUserDetails(){
-    this.userService.getUserProfile().subscribe(
-    res => {
-      this.userDetails = res['user'];
-      this.username = this.userDetails.fullName.toUpperCase();
-    }, err => { 
-      this.username = "USERNAME";
-      console.log(err);
+  constructor() {
+    // Load the user's name whenever they sign in, including after a page refresh.
+    effect(() => {
+      if (this.loggedIn()) {
+        this.userService.getUserProfile().subscribe({
+          next: (res) => this.username.set(res.user.fullName.toUpperCase()),
+          error: () => this.username.set(''),
+        });
+      } else {
+        this.username.set('');
+      }
     });
   }
 
-  navbarOpen = false;
   toggleNavbar() {
-    this.navbarOpen = !this.navbarOpen;
+    this.navbarOpen.update((open) => !open);
   }
 
-  onLogout(){
+  closeMenus() {
+    this.navbarOpen.set(false);
+    this.menuOpen.set(false);
+  }
+
+  toggleMenu() {
+    this.menuOpen.update((open) => !open);
+  }
+
+  onLogout() {
     this.userService.deleteToken();
-    this.navbarOpen = !this.navbarOpen;
+    this.closeMenus();
     this.router.navigate(['/login']);
   }
-
 }
