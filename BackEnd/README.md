@@ -1,62 +1,60 @@
-# Notes-By-Nerds — BackEnd
+# Notes-By-Nerds: BackEnd
 
-This folder contains the Node/Express backend for the Notes-By-Nerds project. It exposes REST endpoints for notes and feedbacks, handles authentication with Passport and JWT, and persists data to MongoDB via Mongoose.
+Node/Express REST API for Notes-By-Nerds. It stores data in MongoDB through Mongoose and signs users in with JSON Web Tokens.
 
-## Quick summary
-- Stack: Node.js, Express, Mongoose (MongoDB), Passport (local), JWT
-- Entry point: `index.js`
-- Important routes: `/notes`, `/feedbacks`, `/api` (see `routes/index-routes.js`)
-
-## Prerequisites
-- Node.js (tested with Node 12+; newer versions should work)
-- npm
-- A MongoDB connection string (Atlas / mLab / self-hosted)
+## Stack
+Node.js 22, Express 5, Mongoose 9, bcryptjs, jsonwebtoken, helmet, express-rate-limit.
 
 ## Environment
-Create a `.env` file in this folder (or provide env vars via your environment). Example `.env` values:
+Copy `.env.example` to `.env` (it is git-ignored) and fill it in:
 
-PORT=3000
-MONGO_ONLINE_URL=mongodb+srv://<user>:<pass>@cluster0.example.mongodb.net/<dbname>?retryWrites=true&w=majority
-# optional local fallback (not used by default)
-# MONGO_LOCAL_URL=mongodb://localhost:27017/notes-by-nerds
-BASE_URL_FRONTEND_1=http://localhost:4200
-BASE_URL_FRONTEND_2=http://127.0.0.1:4200
+| Variable | Required | Default | What it is |
+| --- | --- | --- | --- |
+| `MONGO_URL` | yes | | MongoDB connection string |
+| `JWT_SECRET` | yes | | Secret for signing tokens, at least 32 characters |
+| `PORT` | no | `3000` | Port the API listens on |
+| `JWT_EXPIRES_IN` | no | `2h` | How long a sign-in lasts |
+| `CORS_ORIGINS` | no | `http://localhost:4200,http://127.0.0.1:4200` | Comma-separated frontend addresses |
+| `AUTH_ATTEMPT_LIMIT` | no | `20` | Sign-in and sign-up attempts per IP per 15 minutes |
 
-Note: `jwtHelper.js` currently uses a hard-coded secret string (`"SECRET#123"`). For production, replace that with an environment variable (for example `JWT_SECRET`) and update the code accordingly.
+The server refuses to start if a required variable is missing.
 
-## Install
-From the `BackEnd` folder:
-
+## Commands
 ```bash
 npm install
+npm run dev     # restart on file changes
+npm start       # production
+npm test        # needs MongoDB; set MONGO_TEST_URL to use another one
 ```
 
-## Run (development)
-The `package.json` contains a `start` script that runs `nodemon index.js`.
+## Endpoints
+All routes are under `/api`. Routes marked 🔒 need an `Authorization: Bearer <token>` header.
 
-```bash
-npm run start
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/register` | Create an account |
+| POST | `/api/authenticate` | Sign in, returns `{ token }` |
+| GET | `/api/userProfile` 🔒 | The signed-in user's name, email and city |
+| GET | `/api/notes` | All listed notes |
+| GET | `/api/notes/mine` 🔒 | Notes listed by the signed-in user |
+| GET | `/api/notes/:id` | One note |
+| POST | `/api/notes` 🔒 | List a note (`title`, `author`, `price`) |
+| PUT | `/api/notes/:id` 🔒 | Edit your own note |
+| DELETE | `/api/notes/:id` 🔒 | Delete your own note |
+| POST | `/api/feedbacks` | Send feedback (`name`, `email`, `message`) |
+| GET | `/api/stats` | Number of students and notes, for the home page |
+| GET | `/api/health` | Health check |
+
+Validation errors come back as `422` with a list of messages.
+
+## Layout
 ```
-
-The server will read environment variables and listen on `PORT`.
-
-## Endpoints (overview)
-- `GET/POST /notes` — notes CRUD (see `controllers/noteController.js`)
-- `GET/POST /feedbacks` — feedback endpoints (see `controllers/feedbackController.js`)
-- `/api` — additional routes registered in `routes/index-routes.js`
-
-## Development notes
-- CORS origins are read from `BASE_URL_FRONTEND_1` and `BASE_URL_FRONTEND_2` in `.env`. If your frontend runs on a different host/port, add it there.
-- If you see DB connection errors, check the `MONGO_ONLINE_URL` value in `.env` and make sure your IP whitelist / user credentials are correct (if using Atlas).
-- To secure JWTs: replace the hard-coded secret in `config/jwtHelper.js` with `process.env.JWT_SECRET` and set `JWT_SECRET` in your `.env`.
-
-## Troubleshooting
-- Server crashes on start: make sure `PORT` is set and `npm install` completed.
-- `Error in DB connection`: confirm Mongo connection string and network access.
-- Token auth failing: check the JWT secret used to sign tokens matches the one used to verify them.
-
-## Contribution
-- Follow the existing code style. Controller files are in `controllers/`, models in `models/`, and route registrations in `routes/`.
-
-## Contact
-If something in the backend is unclear, open an issue or contact the maintainer listed in the repo.
+src/
+  index.js        starts the server and connects to MongoDB
+  app.js          Express app, middleware and error handling
+  config.js       reads and checks environment variables
+  middleware/     JWT check
+  models/         Mongoose models: User, Note, Feedback
+  routes/         auth, notes, feedbacks, stats
+test/             API tests (node:test + supertest)
+```
