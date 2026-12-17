@@ -59,18 +59,15 @@ test('the deploy role can upload the site but nothing else in Amplify', () => {
 });
 
 test('the function may read only its own parameter folder', () => {
-  api.hasResourceProperties('AWS::IAM::Policy', {
-    PolicyDocument: {
-      Statement: Match.arrayWith([
-        Match.objectLike({
-          Action: 'ssm:GetParametersByPath',
-          Resource: Match.objectLike({
-            'Fn::Join': Match.arrayWith([Match.arrayWith([':parameter/notes-by-nerds'])]),
-          }),
-        }),
-      ]),
-    },
-  });
+  // IAM checks GetParametersByPath against the path's ARN with its trailing slash,
+  // so a policy that names parameter/notes-by-nerds (no slash) is refused at run time.
+  const statements = Object.values(api.findResources('AWS::IAM::Policy')).flatMap(
+    (policy: any) => policy.Properties.PolicyDocument.Statement,
+  );
+  const ssm = statements.filter((s: any) => s.Action === 'ssm:GetParametersByPath');
+  assert.equal(ssm.length, 1);
+  const arnEnds = ssm[0].Resource.map((r: any) => r['Fn::Join'][1].at(-1));
+  assert.deepEqual(arnEnds, [':parameter/notes-by-nerds/', ':parameter/notes-by-nerds/*']);
 });
 
 test('every request goes to the function, with a rate cap', () => {

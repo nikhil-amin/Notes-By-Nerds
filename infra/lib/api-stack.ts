@@ -75,12 +75,16 @@ export class ApiStack extends Stack {
     });
 
     // Read the secrets (MONGO_URL, JWT_SECRET) from Parameter Store, and nothing else there.
-    const parameterFolder = config.parameterPath.replace(/\/$/, '');
+    // For GetParametersByPath, IAM checks the ARN of the path exactly as the function asks for it,
+    // trailing slash included (parameter/notes-by-nerds/), so the policy must name that ARN.
+    // The /* entry covers anything deeper in the same folder.
+    const parameterFolder = config.parameterPath.slice(1); // e.g. notes-by-nerds/
     fn.addToRolePolicy(
       new PolicyStatement({
         actions: ['ssm:GetParametersByPath'],
         resources: [
-          this.formatArn({ service: 'ssm', resource: 'parameter', resourceName: parameterFolder.slice(1) }),
+          this.formatArn({ service: 'ssm', resource: 'parameter', resourceName: parameterFolder }),
+          this.formatArn({ service: 'ssm', resource: 'parameter', resourceName: `${parameterFolder}*` }),
         ],
       }),
     );
