@@ -103,6 +103,8 @@ def handle(s, service, op, o, pos):
                 "SessionToken": "fake-session-token"}
 
     if service == "ssm":
+        if os.environ.get("FAKE_SSM_DENIED"):
+            fail("AccessDeniedException", op, "not authorized to perform this ssm action")
         if op == "get-parameter":
             if o["name"] not in s["params"]:
                 fail("ParameterNotFound", "GetParameter", "")

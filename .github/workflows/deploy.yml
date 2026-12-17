@@ -54,4 +54,4 @@ jobs:
           REGION: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
           DOMAIN: ${{ vars.SITE_DOMAIN || 'notesbynerds.nikhilamin.com' }}
           GITHUB_REPO: ${{ github.repository }}
-        run: deploy/deploy.sh --yes --no-github
+        run: deploy/deploy.sh --yes --no-github --skip-secrets-check

@@ -7,15 +7,17 @@
 #   ./deploy.sh --site-only      upload the site again without touching the API
 #   ./deploy.sh --skip-install   use the packages already installed (faster when nothing changed)
 #   ./deploy.sh --yes            don't ask before changes to permissions
+#   ./deploy.sh --skip-secrets-check   for GitHub deploys: don't look in Parameter Store first
 #
 # Needs the secrets in Parameter Store (setup.sh asks for them) and Node.js 22 with npm, plus zip.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SITE_ONLY=0
 SKIP_INSTALL=0
+SKIP_SECRETS_CHECK=0
 WORK=""
 
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 parse_common_flags "$@"
 set -- ${REST_ARGS[@]+"${REST_ARGS[@]}"}
@@ -23,6 +25,7 @@ while (($#)); do
   case "$1" in
     --site-only) SITE_ONLY=1 ;;
     --skip-install) SKIP_INSTALL=1 ;;
+    --skip-secrets-check) SKIP_SECRETS_CHECK=1 ;;
     --from-setup) QUIET=1 ;;
     -h|--help) usage ;;
     *) warn "unknown option $1"; usage 1 ;;
@@ -35,6 +38,12 @@ trap cleanup EXIT
 
 check_secrets() {
   step "Secrets in Parameter Store ($PARAM_PATH)"
+  # The GitHub deploy role isn't allowed to read Parameter Store, so the secrets stay out of
+  # reach of a workflow run. The health check at the end still shows whether the API has them.
+  if (( SKIP_SECRETS_CHECK )); then
+    note "Not checked here (--skip-secrets-check); the API's health check at the end covers it"
+    return 0
+  fi
   local name missing=()
   for name in MONGO_URL JWT_SECRET; do
     exists ssm get-parameter --name "${PARAM_PATH}${name}" || missing+=("$name")

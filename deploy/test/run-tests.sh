@@ -162,6 +162,16 @@ before="$(lines "$FAKE_AWS_LOG")"
 run "$SCRIPTS/deploy.sh" --dry-run --skip-install
 [[ "$(writes_since "$before")" == 0 ]] || fail "deploy --dry-run sent a write call"
 pass "deploy --dry-run changes nothing"
+# The GitHub deploy role can't read Parameter Store, like the real one.
+FAKE_SSM_DENIED=1 run_fails "$SCRIPTS/deploy.sh" --yes --skip-install --no-github
+said "AccessDeniedException"
+before="$(lines "$FAKE_AWS_LOG")"
+FAKE_SSM_DENIED=1 run "$SCRIPTS/deploy.sh" --yes --skip-install --no-github --skip-secrets-check
+[[ "$(tail -n +"$((before + 1))" "$FAKE_AWS_LOG" | grep -c '"ssm"' || true)" == 0 ]] \
+  || fail "--skip-secrets-check still called Parameter Store"
+grep -q -- 'deploy.sh --yes --no-github --skip-secrets-check' "$SCRIPTS/../.github/workflows/deploy.yml" \
+  || fail "the Deploy workflow doesn't pass --skip-secrets-check"
+pass "the GitHub deploy skips the Parameter Store check its role can't make"
 
 echo "status.sh"
 before="$(lines "$FAKE_AWS_LOG")"
