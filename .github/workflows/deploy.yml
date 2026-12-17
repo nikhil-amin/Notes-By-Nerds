@@ -7,7 +7,7 @@ name: Deploy
 # Settings > Secrets and variables > Actions > Variables. None of them is a secret:
 #   AWS_DEPLOY_ROLE_ARN   the role deploy/setup.sh made (NotesByNerds-GitHubDeploy's DeployRoleArn)
 #   AWS_REGION            the AWS Region, ap-southeast-2 for Sydney
-#   SITE_DOMAIN           the site's address, like notes.nikhilamin.com, or none
+#   SITE_DOMAIN           the site's address, like notesbynerds.nikhilamin.com, or none
 
 on:
   workflow_run:
@@ -52,6 +52,6 @@ jobs:
       - name: Deploy the API and the site
         env:
           REGION: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
-          DOMAIN: ${{ vars.SITE_DOMAIN || 'notes.nikhilamin.com' }}
+          DOMAIN: ${{ vars.SITE_DOMAIN || 'notesbynerds.nikhilamin.com' }}
           GITHUB_REPO: ${{ github.repository }}
         run: deploy/deploy.sh --yes --no-github

@@ -38,7 +38,7 @@ load_settings "$SETTINGS_FILE"
 
 APP="${APP:-notes-by-nerds}"                        # tag app=<this> goes on everything; names start with it
 REGION="${REGION:-ap-southeast-2}"                  # your project's Region (Sydney)
-DOMAIN="${DOMAIN-notes.nikhilamin.com}"             # the site's address; "none" for only the amplifyapp.com one
+DOMAIN="${DOMAIN-notesbynerds.nikhilamin.com}"             # the site's address; "none" for only the amplifyapp.com one
 [[ "$DOMAIN" == none ]] && DOMAIN=""
 DNS_ZONE="${DNS_ZONE:-nikhilamin.com}"              # the Cloudflare zone that holds DOMAIN
 GITHUB_REPO="${GITHUB_REPO:-nikhil-amin/Notes-By-Nerds}"

@@ -5,7 +5,7 @@
 export interface DeployConfig {
   /** AWS Region for everything. New AWS accounts from India are given Asia Pacific (Sydney). */
   region: string;
-  /** The site's own address, like notes.nikhilamin.com. Empty means only the amplifyapp.com address. */
+  /** The site's own address, like notesbynerds.nikhilamin.com. Empty means only the amplifyapp.com address. */
   siteDomain: string;
   /** Folder in SSM Parameter Store that holds MONGO_URL and JWT_SECRET. */
   parameterPath: string;
@@ -18,9 +18,9 @@ export interface DeployConfig {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): DeployConfig {
-  const siteDomain = (env.SITE_DOMAIN ?? 'notes.nikhilamin.com').trim().toLowerCase();
+  const siteDomain = (env.SITE_DOMAIN ?? 'notesbynerds.nikhilamin.com').trim().toLowerCase();
   if (siteDomain && !/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(siteDomain)) {
-    throw new Error(`SITE_DOMAIN is "${siteDomain}". Use a name like notes.nikhilamin.com, with no https:// or path.`);
+    throw new Error(`SITE_DOMAIN is "${siteDomain}". Use a name like notesbynerds.nikhilamin.com, with no https:// or path.`);
   }
   const parameterPath = env.SSM_PARAMETER_PATH || '/notes-by-nerds/';
   if (!/^\/[\w.-]+(\/[\w.-]+)*\/$/.test(parameterPath)) {

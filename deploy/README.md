@@ -5,7 +5,7 @@ whole setup is made by one command, `./setup.sh`, and every script asks before a
 permissions or deletes data.
 
 ```
-browser ──https──▶ AWS Amplify Hosting        the Angular site (notes.nikhilamin.com)
+browser ──https──▶ AWS Amplify Hosting        the Angular site (notesbynerds.nikhilamin.com)
    │
    └─────https──▶ API Gateway HTTP API ──▶ AWS Lambda (Node.js 22)   the Express API
                                               │   secrets from Parameter Store at cold start
@@ -103,7 +103,7 @@ there alone, so it's safe to run again at any time:
 4. **The site and the API** (`NotesByNerds-Site`, `NotesByNerds-Api`), then the first deploy: it builds
    the API into one Lambda function, builds the site with the API's address in it, and uploads it to
    Amplify. It checks that both answer.
-5. **The site's address** (`notes.nikhilamin.com`) in Amplify, which makes a free certificate for it.
+5. **The site's address** (`notesbynerds.nikhilamin.com`) in Amplify, which makes a free certificate for it.
 6. **DNS** on Cloudflare. If `CLOUDFLARE_API_TOKEN` is set, it adds the two records itself. Otherwise it
    prints them for you to add. See below.
 7. **GitHub deploy settings** (`AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`, `SITE_DOMAIN` as repository
@@ -112,7 +112,7 @@ there alone, so it's safe to run again at any time:
 ### The DNS records on Cloudflare
 
 Amplify needs two `CNAME` records: one that proves you own the name (for the certificate) and one that
-points `notes` at the site. `setup.sh` prints both. In Cloudflare, open **nikhilamin.com > DNS >
+points `notesbynerds` at the site. `setup.sh` prints both. In Cloudflare, open **nikhilamin.com > DNS >
 Records > Add record**, and add each one with **Proxy status: DNS only** (the grey cloud). A proxied
 (orange) record stops the certificate from being issued.
 

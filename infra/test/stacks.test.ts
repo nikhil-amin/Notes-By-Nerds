@@ -110,9 +110,9 @@ test('config rejects a domain with https:// or a path', () => {
   assert.throws(() => loadConfig({ SITE_DOMAIN: 'notes.example.com/app' }), /no https/);
 });
 
-test('config defaults to Sydney, the notes subdomain and master', () => {
+test('config defaults to Sydney, the notesbynerds subdomain and master', () => {
   const defaults = loadConfig({});
   assert.equal(defaults.region, 'ap-southeast-2');
-  assert.equal(defaults.siteDomain, 'notes.nikhilamin.com');
+  assert.equal(defaults.siteDomain, 'notesbynerds.nikhilamin.com');
   assert.equal(defaults.githubBranch, 'master');
 });

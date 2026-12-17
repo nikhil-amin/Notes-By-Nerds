@@ -96,7 +96,7 @@ pass "saves both secrets encrypted, adds the database name, and no secret is on 
   "deploy $SITE $API --exclusively --require-approval never --progress events")" ]] \
   || fail "unexpected cdk calls: $(cdk_since "$before_npx")"
 since "$FAKE_NPX_LOG" "$before_npx" | jq -e 'select(.args[0] == "cdk" and .args[1] == "deploy")
-  | select(.env.SITE_DOMAIN == "notes.nikhilamin.com" and .env.GITHUB_OIDC_PROVIDER_EXISTS == "false"
+  | select(.env.SITE_DOMAIN == "notesbynerds.nikhilamin.com" and .env.GITHUB_OIDC_PROVIDER_EXISTS == "false"
            and .env.AWS_ACCESS_KEY_ID == "ASIAFAKE" and .env.AWS_SESSION_TOKEN == "fake-session-token"
            and .env.CDK_DEFAULT_ACCOUNT == "123456789012" and .env.SSM_PARAMETER_PATH == "/notes-by-nerds/")' >/dev/null \
   || fail "the CDK didn't get the settings and the AWS CLI's credentials"
@@ -109,13 +109,13 @@ app_id="$(state '.stacks["NotesByNerds-Site"].outputs.AppId')"
 [[ "$(state ".apps[\"$app_id\"].jobs[-1].status")" == SUCCEED ]] || fail "the Amplify deploy didn't finish"
 grep -q 'abc123.execute-api.ap-southeast-2.amazonaws.com/api/health' "$FAKE_CURL_LOG" || fail "didn't check the API answers"
 pass "builds the site with the API's address, uploads it to Amplify and checks both answer"
-[[ "$(state ".apps[\"$app_id\"].domains[\"nikhilamin.com\"].subDomains[0].subDomainSetting.prefix")" == notes ]] \
-  || fail "no notes.nikhilamin.com on Amplify"
-said "_abc123.notes.nikhilamin.com  ->  _xyz789.acm-validations.aws"
-said "notes.nikhilamin.com  ->  d111abc.cloudfront.net"
-pass "adds notes.nikhilamin.com to Amplify and prints its two DNS records without a Cloudflare token"
+[[ "$(state ".apps[\"$app_id\"].domains[\"nikhilamin.com\"].subDomains[0].subDomainSetting.prefix")" == notesbynerds ]] \
+  || fail "no notesbynerds.nikhilamin.com on Amplify"
+said "_abc123.notesbynerds.nikhilamin.com  ->  _xyz789.acm-validations.aws"
+said "notesbynerds.nikhilamin.com  ->  d111abc.cloudfront.net"
+pass "adds notesbynerds.nikhilamin.com to Amplify and prints its two DNS records without a Cloudflare token"
 for var in "AWS_DEPLOY_ROLE_ARN arn:aws:iam::123456789012:role/notes-by-nerds-github-deploy" \
-           "AWS_REGION ap-southeast-2" "SITE_DOMAIN notes.nikhilamin.com"; do
+           "AWS_REGION ap-southeast-2" "SITE_DOMAIN notesbynerds.nikhilamin.com"; do
   jq -e --arg n "${var%% *}" --arg v "${var#* }" 'select(.args[:3] == ["variable", "set", $n] and .args[4] == $v)' \
     "$FAKE_GH_LOG" >/dev/null || fail "GitHub variable ${var%% *} not set"
 done
@@ -133,10 +133,10 @@ pass "keeps the secrets, the bootstrap and the domain; only deploys the code aga
 export CLOUDFLARE_API_TOKEN="cf-test-token-123"
 run "$SCRIPTS/setup.sh" --yes
 [[ "$(jq -r '[.[] | select(.type == "CNAME" and .proxied == false) | .name] | sort | join(",")' "$WORK/cloudflare.json")" \
-  == "_abc123.notes.nikhilamin.com,notes.nikhilamin.com" ]] || fail "the CNAME records aren't in Cloudflare as DNS only"
+  == "_abc123.notesbynerds.nikhilamin.com,notesbynerds.nikhilamin.com" ]] || fail "the CNAME records aren't in Cloudflare as DNS only"
 ! grep -q cf-test-token-123 "$FAKE_CURL_LOG" || fail "the Cloudflare token was on curl's command line"
 run "$SCRIPTS/setup.sh" --yes
-said "notes.nikhilamin.com already points at d111abc.cloudfront.net"
+said "notesbynerds.nikhilamin.com already points at d111abc.cloudfront.net"
 [[ "$(jq length "$WORK/cloudflare.json")" == 2 ]] || fail "made duplicate DNS records"
 pass "with a Cloudflare token, adds both records as DNS only, once, without the token on a command line"
 
@@ -168,7 +168,7 @@ before="$(lines "$FAKE_AWS_LOG")"
 run "$SCRIPTS/status.sh"
 [[ "$(writes_since "$before")" == 0 ]] || fail "status changed something"
 said "$API: UPDATE_COMPLETE"; said "answering"; said "Last deploy: "
-said "https://notes.nikhilamin.com: PENDING_VERIFICATION"
+said "https://notesbynerds.nikhilamin.com: PENDING_VERIFICATION"
 pass "shows the stacks, the API, the site and its address, and changes nothing"
 
 echo "access.sh"
