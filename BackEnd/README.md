@@ -19,6 +19,8 @@ Copy `.env.example` to `.env` (it is git-ignored) and fill it in:
 
 The server refuses to start if a required variable is missing.
 
+On AWS Lambda, `MONGO_URL` and `JWT_SECRET` come from Systems Manager Parameter Store instead of `.env`: the function reads every parameter under `SSM_PARAMETER_PATH` (for example `/notes-by-nerds/`) once when it starts. A variable that is already set wins. See [deploy/README.md](../deploy/README.md).
+
 ## Commands
 ```bash
 npm install
@@ -51,6 +53,8 @@ Validation errors come back as `422` with a list of messages.
 ```
 src/
   index.js        starts the server and connects to MongoDB
+  lambda.js       AWS Lambda entry point: same app, one cached MongoDB connection per warm function
+  secrets.js      loads secrets from Parameter Store on Lambda
   app.js          Express app, middleware and error handling
   config.js       reads and checks environment variables
   middleware/     JWT check

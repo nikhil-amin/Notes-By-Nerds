@@ -74,6 +74,9 @@ cd FrontEnd && npx ng test --watch=false
 ```
 GitHub Actions runs both, plus the production build and `npm audit`, on every pull request.
 
+## Deploy
+The live site runs serverless on AWS: the Angular site on AWS Amplify Hosting, and the API on AWS Lambda behind API Gateway, with MongoDB on Atlas's free cluster. One command builds it all, and every merge to `master` deploys after CI passes. The step-by-step guide is [deploy/README.md](deploy/README.md).
+
 ## Please open an issue if
 * you have any suggestion to improve this project
 * you noticed any problem or error

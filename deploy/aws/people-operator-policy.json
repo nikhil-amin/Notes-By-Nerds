@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SwitchTheApiOffAndOn",
+      "Effect": "Allow",
+      "Action": ["lambda:PutFunctionConcurrency", "lambda:DeleteFunctionConcurrency"],
+      "Resource": "arn:aws:lambda:YOUR-REGION:YOUR-ACCOUNT-ID:function:NotesByNerds-Api-*"
+    }
+  ]
+}

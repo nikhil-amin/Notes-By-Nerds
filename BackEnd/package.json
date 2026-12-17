@@ -21,9 +21,11 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.6"
+    "mongoose": "^9.13.6",
+    "serverless-http": "^4.0.0"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "supertest": "^7.3.2"
   }
 }

@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""A pretend AWS CLI for testing the scripts in deploy/ without an AWS account.
+
+It keeps a small JSON file of what "exists" (FAKE_AWS_STATE), answers the calls the scripts make
+the way the real CLI does, and appends every call to FAKE_AWS_LOG so the tests can check them.
+fake-npx (the pretend AWS CDK) writes the stacks into the same file.
+"""
+import json
+import os
+import sys
+
+ACCOUNT = "123456789012"
+STATE_FILE = os.environ["FAKE_AWS_STATE"]
+LOG_FILE = os.environ.get("FAKE_AWS_LOG")
+FLAGS = {"--set-as-default", "--no-enable-auto-sub-domain", "--with-decryption"}
+MULTI = {"--tags", "--names"}
+
+
+def empty():
+    return {"users": {}, "groups": {}, "policies": {}, "keys": 0, "oidc": [], "params": {},
+            "stacks": {}, "apps": {}, "buckets": {}, "functions": {}}
+
+
+def load():
+    try:
+        with open(STATE_FILE) as f:
+            s = json.load(f)
+    except FileNotFoundError:
+        s = {}
+    for k, v in empty().items():
+        s.setdefault(k, v)
+    return s
+
+
+def out(obj=None):
+    if obj is not None:
+        print(json.dumps(obj))
+
+
+def fail(code, op, msg):
+    sys.stderr.write(f"An error occurred ({code}) when calling the {op} operation: {msg}\n")
+    sys.exit(254)
+
+
+def parse(args):
+    opts, pos, i = {}, [], 0
+    while i < len(args):
+        a = args[i]
+        if a.startswith("--") and a not in FLAGS:
+            vals = []
+            i += 1
+            while i < len(args) and not args[i].startswith("--") and (a in MULTI or not vals):
+                vals.append(args[i])
+                i += 1
+            opts[a[2:]] = vals if a in MULTI else (vals[0] if vals else "")
+            continue
+        if a.startswith("--"):
+            opts[a[2:]] = True
+        else:
+            pos.append(a)
+        i += 1
+    return opts, pos
+
+
+def main():
+    argv = sys.argv[1:]
+    if LOG_FILE:
+        with open(LOG_FILE, "a") as f:
+            f.write(json.dumps(argv) + "\n")
+    opts, pos = parse(argv)
+    service, op = pos[0], (pos[1] if len(pos) > 1 else "")
+    s = load()
+    result = handle(s, service, op, opts, pos)
+    with open(STATE_FILE, "w") as f:
+        json.dump(s, f)
+    out(result)
+
+
+def user_or_fail(s, name, op):
+    if name not in s["users"]:
+        fail("NoSuchEntity", op, f"The user with name {name} cannot be found.")
+    return s["users"][name]
+
+
+def stack_or_fail(s, name, op):
+    if name not in s["stacks"]:
+        fail("ValidationError", op, f"Stack with id {name} does not exist")
+    return s["stacks"][name]
+
+
+def app_or_fail(s, app_id, op):
+    if app_id not in s["apps"]:
+        fail("NotFoundException", op, f"App {app_id} not found.")
+    return s["apps"][app_id]
+
+
+def handle(s, service, op, o, pos):
+    if service == "sts":
+        return {"Account": ACCOUNT, "Arn": f"arn:aws:iam::{ACCOUNT}:user/tester", "UserId": "AIDTEST"}
+
+    if service == "configure" and op == "export-credentials":
+        return {"Version": 1, "AccessKeyId": "ASIAFAKE", "SecretAccessKey": "fake-session-secret",
+                "SessionToken": "fake-session-token"}
+
+    if service == "ssm":
+        if op == "get-parameter":
+            if o["name"] not in s["params"]:
+                fail("ParameterNotFound", "GetParameter", "")
+            return {"Parameter": {"Name": o["name"], "Type": "SecureString", "LastModifiedDate": "2026-12-16T10:00:00Z"}}
+        if op == "put-parameter":
+            path = o["cli-input-json"]
+            if not path.startswith("file://"):
+                fail("ValidationException", "PutParameter", "fake-aws expects --cli-input-json file://")
+            with open(path[len("file://"):]) as f:
+                p = json.load(f)
+            if p["Name"] in s["params"] and not p.get("Overwrite"):
+                fail("ParameterAlreadyExists", "PutParameter", "exists")
+            s["params"][p["Name"]] = {"value": p["Value"], "type": p["Type"]}
+            return {"Version": 1}
+        if op == "add-tags-to-resource":
+            return None
+        if op == "get-parameters-by-path":
+            return {"Parameters": [{"Name": n} for n in s["params"] if n.startswith(o["path"])]}
+        if op == "delete-parameters":
+            for n in o["names"]:
+                s["params"].pop(n, None)
+            return {"DeletedParameters": o["names"]}
+
+    if service == "cloudformation":
+        if op == "describe-stacks":
+            st = stack_or_fail(s, o["stack-name"], "DescribeStacks")
+            return {"Stacks": [{"StackName": o["stack-name"], "StackStatus": st["status"],
+                                "Outputs": [{"OutputKey": k, "OutputValue": v} for k, v in st["outputs"].items()]}]}
+        if op == "describe-stack-resources":
+            st = stack_or_fail(s, o["stack-name"], "DescribeStackResources")
+            return {"StackResources": [{"ResourceType": t} for t in st.get("resources", [])]}
+        if op == "delete-stack":
+            st = s["stacks"].pop(o["stack-name"], None)
+            if st:
+                for app_id in st.get("apps", []):
+                    s["apps"].pop(app_id, None)
+                for arn in st.get("oidc", []):
+                    s["oidc"].remove(arn)
+            return None
+
+    if service == "amplify":
+        app = app_or_fail(s, o["app-id"], op)
+        if op == "create-deployment":
+            app["jobs"].append({"id": str(len(app["jobs"]) + 1), "status": "PENDING"})
+            return {"jobId": app["jobs"][-1]["id"],
+                    "zipUploadUrl": "https://fake-upload.example/site.zip?X-Amz-Signature=fake-signature"}
+        if op == "start-deployment":
+            job = next(j for j in app["jobs"] if j["id"] == o["job-id"])
+            job["status"] = os.environ.get("FAKE_AMPLIFY_RESULT", "SUCCEED")
+            return {"jobSummary": {"jobId": job["id"], "status": "RUNNING"}}
+        if op == "get-job":
+            job = next(j for j in app["jobs"] if j["id"] == o["job-id"])
+            return {"job": {"summary": {"jobId": job["id"], "status": job["status"]}}}
+        if op == "list-jobs":
+            return {"jobSummaries": [{"jobId": j["id"], "status": j["status"], "startTime": "2026-12-16T10:00:00Z"}
+                                     for j in reversed(app["jobs"])]}
+        if op == "get-domain-association":
+            if o["domain-name"] not in app["domains"]:
+                fail("NotFoundException", "GetDomainAssociation", "Domain not found")
+            return {"domainAssociation": app["domains"][o["domain-name"]]}
+        if op == "create-domain-association":
+            prefix = o["sub-domain-settings"].split(",")[0].split("=", 1)[1]
+            app["domains"][o["domain-name"]] = {
+                "domainName": o["domain-name"], "domainStatus": "PENDING_VERIFICATION",
+                "certificateVerificationDNSRecord": f"_abc123.{prefix}.{o['domain-name']}. CNAME _xyz789.acm-validations.aws.",
+                "subDomains": [{"subDomainSetting": {"prefix": prefix, "branchName": "main"},
+                                "dnsRecord": f"{prefix} CNAME d111abc.cloudfront.net"}]}
+            return {"domainAssociation": app["domains"][o["domain-name"]]}
+
+    if service == "lambda":
+        fn = s["functions"].setdefault(o["function-name"], {})
+        if op == "update-function-configuration":
+            fn["description"] = o["description"]
+            return {"FunctionName": o["function-name"]}
+        if op == "get-function-concurrency":
+            return {"ReservedConcurrentExecutions": fn["concurrency"]} if "concurrency" in fn else {}
+
+    if service == "s3api":
+        b = o.get("bucket")
+        if op == "head-bucket":
+            if b not in s["buckets"]:
+                fail("404", "HeadBucket", "Not Found")
+            return None
+        if op == "list-object-versions":
+            return {"Versions": [{"Key": k, "VersionId": "v1"} for k in s["buckets"][b]]}
+        if op == "delete-objects":
+            for obj in json.loads(o["delete"])["Objects"]:
+                s["buckets"][b].remove(obj["Key"])
+            return {}
+        if op == "delete-bucket":
+            if s["buckets"][b]:
+                fail("BucketNotEmpty", "DeleteBucket", "The bucket you tried to delete is not empty")
+            del s["buckets"][b]
+            return None
+
+    if service == "iam":
+        if op == "get-user":
+            u = user_or_fail(s, o["user-name"], "GetUser")
+            return {"User": {"UserName": o["user-name"], "Path": u["path"]}}
+        if op == "create-user":
+            if o["user-name"] in s["users"]:
+                fail("EntityAlreadyExists", "CreateUser", "exists")
+            s["users"][o["user-name"]] = {"path": o.get("path", "/"), "groups": [], "policies": [], "keys": []}
+            return {"User": {"UserName": o["user-name"]}}
+        if op == "tag-user":
+            user_or_fail(s, o["user-name"], "TagUser")
+            return None
+        if op == "list-users":
+            prefix = o.get("path-prefix", "/")
+            return {"Users": [{"UserName": n, "Path": u["path"]} for n, u in s["users"].items()
+                              if u["path"].startswith(prefix)]}
+        if op == "delete-user":
+            u = user_or_fail(s, o["user-name"], "DeleteUser")
+            if u["groups"] or u["policies"] or u["keys"]:
+                fail("DeleteConflict", "DeleteUser", "Cannot delete entity, must remove dependents first.")
+            del s["users"][o["user-name"]]
+            return None
+        if op == "list-access-keys":
+            u = user_or_fail(s, o["user-name"], "ListAccessKeys")
+            return {"AccessKeyMetadata": [{"AccessKeyId": k, "Status": "Active", "CreateDate": "2026-12-15T00:00:00Z"}
+                                          for k in u["keys"]]}
+        if op == "create-access-key":
+            u = user_or_fail(s, o["user-name"], "CreateAccessKey")
+            if len(u["keys"]) >= 2:
+                fail("LimitExceeded", "CreateAccessKey", "Cannot exceed quota for AccessKeysPerUser: 2")
+            s["keys"] += 1
+            kid = f"AKIATEST{s['keys']:012d}"
+            u["keys"].append(kid)
+            return {"AccessKey": {"UserName": o["user-name"], "AccessKeyId": kid,
+                                  "SecretAccessKey": "fake-secret-" + kid, "Status": "Active"}}
+        if op == "delete-access-key":
+            user_or_fail(s, o["user-name"], "DeleteAccessKey")["keys"].remove(o["access-key-id"])
+            return None
+        if op == "get-login-profile":
+            fail("NoSuchEntity", "GetLoginProfile", "Login Profile cannot be found.")
+        if op == "list-open-id-connect-providers":
+            return {"OpenIDConnectProviderList": [{"Arn": a} for a in s["oidc"]]}
+        if op == "list-mfa-devices":
+            return {"MFADevices": []}
+        if op == "list-user-policies":
+            return {"PolicyNames": []}
+        if op == "list-groups-for-user":
+            u = user_or_fail(s, o["user-name"], "ListGroupsForUser")
+            return {"Groups": [{"GroupName": g} for g in u["groups"]]}
+        if op == "add-user-to-group":
+            u = user_or_fail(s, o["user-name"], "AddUserToGroup")
+            if o["group-name"] not in s["groups"]:
+                fail("NoSuchEntity", "AddUserToGroup", "group")
+            if o["group-name"] not in u["groups"]:
+                u["groups"].append(o["group-name"])
+            return None
+        if op == "remove-user-from-group":
+            user_or_fail(s, o["user-name"], "RemoveUserFromGroup")["groups"].remove(o["group-name"])
+            return None
+        if op in ("attach-user-policy", "detach-user-policy"):
+            u = user_or_fail(s, o["user-name"], op)
+            arn = o["policy-arn"]
+            if arn.split("/")[-1] not in s["policies"]:
+                fail("NoSuchEntity", op, "policy")
+            if op.startswith("attach") and arn not in u["policies"]:
+                u["policies"].append(arn)
+            if op.startswith("detach"):
+                u["policies"].remove(arn)
+            return None
+        if op == "list-attached-user-policies":
+            u = user_or_fail(s, o["user-name"], op)
+            return {"AttachedPolicies": [{"PolicyArn": a} for a in u["policies"]]}
+        if op == "get-group":
+            g = o["group-name"]
+            if g not in s["groups"]:
+                fail("NoSuchEntity", "GetGroup", f"The group with name {g} cannot be found.")
+            return {"Group": {"GroupName": g},
+                    "Users": [{"UserName": n} for n, u in s["users"].items() if g in u["groups"]]}
+        if op == "create-group":
+            s["groups"][o["group-name"]] = {"policies": []}
+            return {"Group": {"GroupName": o["group-name"]}}
+        if op in ("attach-group-policy", "detach-group-policy"):
+            g = s["groups"][o["group-name"]]
+            if op.startswith("attach") and o["policy-arn"] not in g["policies"]:
+                g["policies"].append(o["policy-arn"])
+            if op.startswith("detach"):
+                g["policies"].remove(o["policy-arn"])
+            return None
+        if op == "list-attached-group-policies":
+            return {"AttachedPolicies": [{"PolicyArn": a} for a in s["groups"][o["group-name"]]["policies"]]}
+        if op == "delete-group":
+            g = o["group-name"]
+            if s["groups"][g]["policies"] or any(g in u["groups"] for u in s["users"].values()):
+                fail("DeleteConflict", "DeleteGroup", "Cannot delete entity, must remove users/policies first.")
+            del s["groups"][g]
+            return None
+        name = o.get("policy-arn", "").split("/")[-1] or o.get("policy-name")
+        if op == "get-policy":
+            if name not in s["policies"]:
+                fail("NoSuchEntity", "GetPolicy", "Policy does not exist or is not attachable.")
+            p = s["policies"][name]
+            return {"Policy": {"PolicyName": name, "DefaultVersionId": f"v{len(p['versions'])}"}}
+        if op == "get-policy-version":
+            p = s["policies"][name]
+            return {"PolicyVersion": {"Document": p["versions"][int(o["version-id"][1:]) - 1]}}
+        if op == "create-policy":
+            s["policies"][name] = {"versions": [json.loads(o["policy-document"])], "deleted": []}
+            return {"Policy": {"Arn": f"arn:aws:iam::{ACCOUNT}:policy/{name}"}}
+        if op == "create-policy-version":
+            s["policies"][name]["versions"].append(json.loads(o["policy-document"]))
+            return None
+        if op == "list-policy-versions":
+            p = s["policies"][name]
+            n = len(p["versions"])
+            return {"Versions": [{"VersionId": f"v{i + 1}", "IsDefaultVersion": i + 1 == n,
+                                  "CreateDate": f"2026-12-{i + 1:02d}"} for i in range(n)
+                                 if f"v{i + 1}" not in p["deleted"]]}
+        if op == "delete-policy-version":
+            s["policies"][name]["deleted"].append(o["version-id"])
+            return None
+        if op == "list-entities-for-policy":
+            arn = o["policy-arn"]
+            return {"PolicyUsers": [{"UserName": n} for n, u in s["users"].items() if arn in u["policies"]],
+                    "PolicyGroups": [{"GroupName": n} for n, g in s["groups"].items() if arn in g["policies"]],
+                    "PolicyRoles": []}
+        if op == "delete-policy":
+            arn = o["policy-arn"]
+            if any(arn in u["policies"] for u in s["users"].values()) or \
+                    any(arn in g["policies"] for g in s["groups"].values()):
+                fail("DeleteConflict", "DeletePolicy", "Cannot delete a policy attached to entities.")
+            del s["policies"][name]
+            return None
+
+
+    sys.stderr.write(f"fake-aws: no fake for {service} {op}\n")
+    sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
