@@ -12,7 +12,7 @@ Built in 2018 as a college mini project on the MEAN stack, and rebuilt in 2026 o
 ![Home page, light theme](docs/screenshots/light-desktop-home.webp)
 
 ## Features
-* **Bookshelf:** browse every listed note, search by title or author, and filter by subject.
+* **Bookshelf:** browse every listed note, search by title or author, filter by subject, or show only free notes.
 * **Listings:** sign up, then list your notes with a price in rupees, or as free to donate.
 * **Control panel:** edit or delete the notes you listed. Only the owner can change a listing.
 * **Contact:** buyers reach the senior directly by email, and anyone can send feedback from the contact page.
