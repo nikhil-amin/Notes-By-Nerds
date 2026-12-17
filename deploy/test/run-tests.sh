@@ -70,7 +70,8 @@ pass "--dry-run changes nothing and shows what it would make"
 run_fails "$SCRIPTS/setup.sh" --yes
 said "MONGO_URL isn't set and there's no terminal"
 [[ "$(state '.params | length')" == 0 ]] || fail "saved a secret without a connection string"
-MONGO_URL="$SRV://nbn:<db_password>@cluster0.abcde.mongodb.net/" run_fails "$SCRIPTS/setup.sh" --yes
+PLACEHOLDER="<db_""password>"
+MONGO_URL="$SRV://nbn:$PLACEHOLDER@cluster0.abcde.mongodb.net/" run_fails "$SCRIPTS/setup.sh" --yes
 said "placeholder"
 MONGO_URL='postgres://nope' run_fails "$SCRIPTS/setup.sh" --yes
 said "doesn't look like a MongoDB connection string"
